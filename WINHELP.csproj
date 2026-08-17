@@ -6,9 +6,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <Version>5.6.0</Version>
-    <Copyright>Copyright (C) 2025-2026 YYRMM. Licensed under GPL-2.0</Copyright>
-    <PackageLicenseExpression>GPL-2.0-only</PackageLicenseExpression>
+    <Version>5.7.0</Version>
+    <Copyright>Copyright (c) 2025-2026 YYRMM. Licensed under MIT</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <AssemblyName>司南工具箱</AssemblyName>
     <Product>司南工具箱</Product>
     <Company>司南工具箱</Company>

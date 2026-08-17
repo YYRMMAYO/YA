@@ -1,3 +1,9 @@
+// 司南工具箱 (WINHELP)
+// Copyright (c) 2025-2026 YYRMM
+// 本软件以 MIT 许可证发布，详见 LICENSE。
+// 你可以自由使用、复制、修改和分发本软件（含商业用途），
+// 但须保留版权与许可声明；本软件按“现状”提供，不含任何担保。
+
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -211,7 +217,7 @@ li{{font-size:12.5px;line-height:1.7;}}
 {(health.Suggestions.Count > 0 ? "<div class=\"card\"><h2>优化建议</h2><ul>" + string.Concat(health.Suggestions.Select(s => "<li>" + HtmlEsc(s) + "</li>")) + "</ul></div>" : "")}
 <div class=""card""><h2>可清理空间</h2><p>合计约 <b>" + FormatSize(junk) + @"</b>（可在「系统清理」模块一键释放）</p></div>
 <div class=""card""><h2>详细数据</h2><p>" + esc + @"</p></div>
-<div class=""foot"">—— 由 司南工具箱（GPL v2 开源）生成 ——</div>
+<div class=""foot"">—— 由 司南工具箱（MIT 开源）生成 ——</div>
 </div></body></html>";
 
             static string HtmlEsc(string s) =>

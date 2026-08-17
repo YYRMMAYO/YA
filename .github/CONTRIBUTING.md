@@ -31,12 +31,12 @@
 | 系统 | Windows 10 / 11 x64 |
 | IDE | Visual Studio 2022+ 或 VS Code + C# Dev Kit |
 
-### 构建自包含单文件 exe
+### 构建自包含文件夹发布 exe
 ```bash
 cd WINHELP
 dotnet publish WINHELP.csproj -c Release -r win-x64
 ```
-产物位于 `bin/Release/net10.0-windows/win-x64/publish/司南工具箱.exe`（自包含，无需目标机安装 .NET 运行时）。
+产物位于 `bin/Release/net10.0-windows/win-x64/publish/`（自包含文件夹发布，含 `司南工具箱.exe` 与运行时 DLL，无需目标机安装 .NET 运行时）。
 
 ### 打包安装程序（可选，需本地环境）
 安装包脚本 `1.9.0pre01.iss` 使用 **Inno Setup 6**，但其中写死了本机绝对路径，
@@ -55,7 +55,7 @@ dotnet publish WINHELP.csproj -c Release -r win-x64
 
 ## 许可
 
-通过提交贡献，你同意以与本软件相同的 **免费、非商业** 许可条款发布你的改动。
+通过提交贡献，你同意以与本软件相同的 **MIT 许可证** 发布你的改动。
 详见仓库根目录的 [`LICENSE`](LICENSE)。
 
 ---

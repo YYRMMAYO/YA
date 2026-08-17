@@ -1,8 +1,8 @@
 # 司南工具箱 (WINHELP)
 先前公示：本软件使用AI技术进行开发，人工进行维护
-![License](https://img.shields.io/badge/license-GPL%20v2-blue.svg)
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Platform](https://img.shields.io/badge/platform-Windows%20x64-lightgrey.svg)
-![Version](https://img.shields.io/badge/version-5.6.0-brightgreen.svg)
+![Version](https://img.shields.io/badge/version-5.7.0-brightgreen.svg)
 
 > 一款完全免费、非盈利的 Windows 电脑辅助工具，专注于系统检测、清理优化、网络诊断与故障排查。
 > 本地运行、操作安全，绝不自动删除你的个人文件。
@@ -37,8 +37,8 @@
 ## 技术栈
 
 - **框架**：WPF + .NET 10（`net10.0-windows`），C# / XAML
-- **发布形态**：自包含单文件（`PublishSingleFile` + `SelfContained`），复制到任意 Windows x64 电脑即可运行，无需安装 .NET 运行时
-- **构建优化**：`PublishReadyToRun` 预编译以加快冷启动（未启用单文件压缩，避免解压拖慢启动）
+- **发布形态**：自包含文件夹发布（`SelfContained` + `PublishReadyToRun`），复制整个 publish 目录到任意 Windows x64 电脑即可运行，无需安装 .NET 运行时
+- **构建优化**：`PublishReadyToRun` 预编译以加快冷启动（文件夹发布，native 库如 `vcruntime140_cor3.dll` 常驻 exe 目录，退出加载稳定）
 - **开发者**：YYRMM
 
 > 注：项目曾用名「雅易帮 / WINHELP」，命名空间 `WINHELP` 与 `AppData` 数据目录均予以保留以兼容老用户设置。
@@ -46,7 +46,7 @@
 ## 快速开始
 
 ### 方式一：直接下载运行
-从 [Releases](../../releases) 下载 `司南工具箱_Setup_v5.6.0.exe`（安装包）或 `司南工具箱.exe`（绿色单文件），在 Windows 10/11 x64 上双击即可运行。
+从 [Releases](../../releases) 下载 `司南工具箱_Setup_v5.7.0.exe`（安装包）或 `司南工具箱.exe`（绿色版），在 Windows 10/11 x64 上双击即可运行。
 
 ### 方式二：从源码构建
 ```bash
@@ -67,7 +67,7 @@ bin/Release/net10.0-windows/win-x64/publish/司南工具箱.exe
 ```bash
 "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "F:/new/WINHELP/1.9.0pre01.iss"
 ```
-产物：`dist/BAND/司南工具箱_Setup_v5.3.0.exe`
+产物：`dist/BAND/司南工具箱_Setup_v5.7.0.exe`
 
 ## 隐私与安全
 
@@ -81,7 +81,7 @@ bin/Release/net10.0-windows/win-x64/publish/司南工具箱.exe
 
 ```
 WINHELP/
-├─ WINHELP.csproj          # 主工程（net10.0-windows, 自包含单文件）
+├─ WINHELP.csproj          # 主工程（net10.0-windows, 自包含文件夹发布）
 ├─ MainWindow.xaml(.cs)    # 主窗口：数据驱动侧栏导航 + 内容区
 ├─ ModuleRegistry.cs       # 模块元数据单一来源（key/标题/分组/工厂）
 ├─ HomePage / CompanionPage / Window* …  # 各功能页
@@ -100,9 +100,9 @@ WINHELP/
 
 ## 许可证
 
-本软件以 **GNU 通用公共许可证第 2 版（GPL v2）** 发布。
-你可以自由地使用、复制、修改和分发本软件，包括用于商业用途；若分发修改版本，
-必须以同样的 GPL v2 协议开源并保留本协议。本软件按“现状”提供，不含任何担保。
+本软件以 **MIT 许可证** 发布。
+你可以自由地使用、复制、修改和分发本软件，包括用于商业用途；
+分发（无论原样还是修改版）时须保留版权声明与许可声明。本软件按“现状”提供，不含任何担保。
 详见 [LICENSE](LICENSE) 与 [license.txt](license.txt)。
 
 ---

@@ -1,8 +1,8 @@
 ﻿// 司南工具箱 (WINHELP)
-// Copyright (C) 2025-2026 YYRMM
-// 本程序为自由软件，在 GNU 通用公共许可证第 2 版（GPL v2）下发布。
-// 你可以自由使用、复制、修改和再分发，但须保留本协议且不附加任何限制。
-// 本程序按“现状”提供，不含任何担保。详见 LICENSE。
+// Copyright (c) 2025-2026 YYRMM
+// 本软件以 MIT 许可证发布，详见 LICENSE。
+// 你可以自由使用、复制、修改和分发本软件（含商业用途），
+// 但须保留版权与许可声明；本软件按“现状”提供，不含任何担保。
 
 using System;
 using System.Collections.Generic;
@@ -96,7 +96,7 @@ namespace WINHELP
 
             Title = $"司南工具箱 v{UpdateManager.LocalVersion}";
             TxtVersion.Text = "v" + UpdateManager.LocalVersion;
-            TxtNavFooter.Text = $"v{UpdateManager.LocalVersion} · GPL v2 · 免费开源";
+            TxtNavFooter.Text = $"v{UpdateManager.LocalVersion} · MIT · 免费开源";
 
             InitPages();
             BuildNav();
@@ -503,7 +503,7 @@ namespace WINHELP
         private void Localize()
         {
             TxtBrand.Text = UiLanguage.L("司南工具箱", "Sinan Toolbox");
-            TxtNavFooter.Text = $"v{UpdateManager.LocalVersion} · GPL v2 · " +
+            TxtNavFooter.Text = $"v{UpdateManager.LocalVersion} · MIT · " +
                 UiLanguage.L("免费开源", "free & open source");
             foreach (var b in _navButtons)
             {
