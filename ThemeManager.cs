@@ -677,6 +677,7 @@ namespace WINHELP
             button.Foreground = new SolidColorBrush(foregroundColor.Value);
             button.BorderThickness = new Thickness(0);
             button.Cursor = Cursors.Hand;
+            ApplyFocusVisual(button);
 
             // 幂等绑定 hover/press 画刷：替换旧处理器，避免每次换色重复叠加事件导致泄漏
             if (_hoverHandlers.TryGetValue(button, out var prev))
@@ -700,6 +701,32 @@ namespace WINHELP
         }
 
         private static readonly ConditionalWeakTable<Button, HoverHandlerSet> _hoverHandlers = new();
+
+        // v5.8.0（impeccable harden）：键盘焦点可见环，全部主题按钮共用一份（缓存避免重复构建）。
+        private static Style? _focusVisualStyle;
+
+        /// <summary>
+        /// 为按钮设置键盘焦点环（FocusVisualStyle 绘制在装饰器层，不占布局、不影响模板）。
+        /// 自定义模板的按钮默认丢失键盘焦点视觉，键盘用户（Tab 导航）会失去当前位置提示，
+        /// 此方法补回该状态。
+        /// </summary>
+        public static void ApplyFocusVisual(Button button)
+        {
+            if (button == null) return;
+            if (_focusVisualStyle == null)
+            {
+                var ring = new FrameworkElementFactory(typeof(Border));
+                ring.SetValue(Border.BorderBrushProperty, new SolidColorBrush(Color.FromArgb(0xCC, 0x3B, 0x77, 0xB5)));
+                ring.SetValue(Border.BorderThicknessProperty, new Thickness(1.5));
+                ring.SetValue(Border.CornerRadiusProperty, new CornerRadius(9));
+                ring.SetValue(Border.MarginProperty, new Thickness(-5)); // 外扩一圈，视觉更明显
+                var template = new ControlTemplate(typeof(Control));
+                template.VisualTree = ring;
+                _focusVisualStyle = new Style(typeof(Control));
+                _focusVisualStyle.Setters.Add(new Setter(Control.TemplateProperty, template));
+            }
+            button.FocusVisualStyle = _focusVisualStyle;
+        }
 
         /// <summary>为透明图标按钮（如顶栏的"个性装扮""检查更新""设置"）应用壁纸感知样式。
         /// 有壁纸时：浅色文字 + 半透明白底（毛玻璃质感），确保在任意壁纸上清晰可读；
@@ -725,6 +752,7 @@ namespace WINHELP
             button.BorderThickness = new Thickness(0);
             button.Cursor = System.Windows.Input.Cursors.Hand;
             button.Foreground = new SolidColorBrush(IconButtonForegroundColor);
+            ApplyFocusVisual(button);
 
             if (HasBackgroundImage)
             {

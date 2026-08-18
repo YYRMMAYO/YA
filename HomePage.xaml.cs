@@ -268,6 +268,19 @@ namespace WINHELP
                 foregroundColor: ThemeManager.AccentColor);
         }
 
+        /// <summary>
+        /// v5.8.0（impeccable 状态完备检查）：由 MainWindow 调用，
+        /// 同步首页「一键优化」按钮的 loading 状态（转圈 + 优化中… + 禁用）。
+        /// </summary>
+        public void SetOptimizeBusy(bool busy)
+        {
+            if (BtnWelcomeOptimize == null) return;
+            BusyButton.SetBusy(BtnWelcomeOptimize, busy,
+                "一键优化", "One-Click Optimize",
+                "优化中…", "Optimizing…",
+                ThemeManager.AccentColor);
+        }
+
         private void BtnWelcomeOptimize_Click(object sender, RoutedEventArgs e) => OnOptimize?.Invoke();
 
         /// <summary>从卡片容器中找到标题（粗体）与副标题（最后一个 TextBlock）</summary>

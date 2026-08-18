@@ -6,12 +6,13 @@
              xmlns:loc="clr-namespace:WINHELP"
              Background="Transparent">
     <UserControl.Resources>
-        <!-- 功能卡片（v5.6.0：圆角更大、悬浮感更强，图标徽标更醒目） -->
+        <!-- 功能卡片（v5.6.0：圆角更大、悬浮感更强，图标徽标更醒目；
+             v5.8.0：边框改 CardBorder 令牌，与 GlassCard 一致、明暗主题统一） -->
         <Style x:Key="HomeCard" TargetType="Border">
             <Setter Property="Width" Value="240"/>
             <Setter Property="Height" Value="132"/>
             <Setter Property="Background" Value="{DynamicResource GlassCardBrush}"/>
-            <Setter Property="BorderBrush" Value="#E6E9EF"/>
+            <Setter Property="BorderBrush" Value="{StaticResource CardBorder}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="14"/>
             <Setter Property="Margin" Value="0,0,16,16"/>

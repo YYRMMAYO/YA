@@ -31,6 +31,42 @@
     <!-- 顶栏分隔线（深色模式） -->
     <SolidColorBrush x:Key="GlassDividerDark" Color="#15000000"/>
 
+    <!-- 语义色：成功（完成提示文字，如顶栏「已清理并释放」） -->
+    <SolidColorBrush x:Key="SuccessBrush" Color="#1E9E5A"/>
+
+    <!-- ============================================================
+         忙碌转圈（v5.8.0，impeccable 状态完备检查）：
+         长耗时操作（如「一键优化」）按钮内嵌的加载指示器。
+         由 BusyButton.SetBusy 在运行时注入按钮 Content，
+         Stroke 由使用方按按钮前景色覆盖（白字按钮→白圈、强调字按钮→强调色）。
+         ============================================================ -->
+    <Style x:Key="SpinnerRing" TargetType="Path">
+        <Setter Property="Width" Value="14"/>
+        <Setter Property="Height" Value="14"/>
+        <Setter Property="Stretch" Value="None"/>
+        <Setter Property="Data" Value="M 7,2 A 5,5 0 1 1 2,7"/>
+        <Setter Property="Stroke" Value="White"/>
+        <Setter Property="StrokeThickness" Value="2.4"/>
+        <Setter Property="StrokeStartLineCap" Value="Round"/>
+        <Setter Property="StrokeEndLineCap" Value="Round"/>
+        <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <RotateTransform Angle="0"/>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                <BeginStoryboard>
+                    <Storyboard RepeatBehavior="Forever">
+                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                         From="0" To="360" Duration="0:0:0.9"/>
+                    </Storyboard>
+                </BeginStoryboard>
+            </EventTrigger>
+        </Style.Triggers>
+    </Style>
+
     <!-- ============================================================
          玻璃画刷默认值（兜底）
          与 ThemeManager 的共享画刷单例初始色一致。RegisterGlassResources()
@@ -539,6 +575,14 @@
          ============================================================ -->
     <Style TargetType="Button">
         <Setter Property="local:ClickAnim.IsEnabled" Value="True"/>
+        <Style.Triggers>
+            <!-- v5.8.0（impeccable 状态检查）：禁用时整体降透明度，
+                 长耗时操作（扫描/清理/下载等）进入忙碌态有明确视觉反馈。
+                 显式设置了 Opacity 的按钮以局部值为准，不受影响。 -->
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.6"/>
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
 </ResourceDictionary>

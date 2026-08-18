@@ -604,20 +604,25 @@ namespace WINHELP
 
         private async void BtnOptimize_Click(object sender, RoutedEventArgs e)
         {
-            BtnOptimize.IsEnabled = false;
-            BtnOptimize.Content = UiLanguage.L("优化中…", "Optimizing…");
+            if (!BtnOptimize.IsEnabled) return; // 防重入：优化进行中忽略重复点击 / 命令面板重复触发
+
+            SetOptimizeBusy(true);
             try
             {
-                // 清理前按需创建系统还原点（权限不足时优雅降级，不阻塞）
+                // 清理前按需创建系统还原点（权限不足时优雅降级，不阻塞；后台执行避免卡 UI）
                 if (SettingsManager.Current.RestorePointEnabled)
                 {
-                    try { Cleaner.CreateSystemRestorePoint("司南工具箱 一键优化"); } catch { }
+                    await Task.Run(() =>
+                    {
+                        try { Cleaner.CreateSystemRestorePoint("司南工具箱 一键优化"); } catch { }
+                    });
                 }
 
                 // 安全闸：大文件（>200MB）必须先经用户手动确认，避免误删重要文件
                 const long LargeThreshold = 200L * 1024 * 1024;
 
-                var largeTemp = Cleaner.FindLargeTempFiles(LargeThreshold);
+                // 预扫描放后台线程，避免扫描临时目录/回收站期间界面无响应
+                var largeTemp = await Task.Run(() => Cleaner.FindLargeTempFiles(LargeThreshold));
                 bool allowLargeTemp = true;
                 if (largeTemp.Count > 0)
                 {
@@ -636,7 +641,7 @@ namespace WINHELP
                     allowLargeTemp = r == MessageBoxResult.Yes;
                 }
 
-                var (rbSize, rbCount) = Cleaner.QueryRecycleBin();
+                var (rbSize, rbCount) = await Task.Run(Cleaner.QueryRecycleBin);
                 bool emptyRecycle = true;
                 if (rbSize > LargeThreshold)
                 {
@@ -676,9 +681,21 @@ namespace WINHELP
             }
             finally
             {
-                BtnOptimize.Content = UiLanguage.L("一键优化", "One-Click Optimize");
-                BtnOptimize.IsEnabled = true;
+                SetOptimizeBusy(false);
             }
+        }
+
+        /// <summary>
+        /// v5.8.0（impeccable 状态完备检查）：同步顶栏与首页「一键优化」按钮的 loading 状态。
+        /// 忙碌时按钮显示「转圈 + 优化中…」并禁用（禁用态透明度由全局隐式样式提供）。
+        /// </summary>
+        private void SetOptimizeBusy(bool busy)
+        {
+            BusyButton.SetBusy(BtnOptimize, busy,
+                "一键优化", "One-Click Optimize",
+                "优化中…", "Optimizing…",
+                Colors.White);
+            if (PageHost.Content is HomePage hp) hp.SetOptimizeBusy(busy);
         }
 
         private void ShowOptimizeResult(string text)

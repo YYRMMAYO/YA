@@ -2,7 +2,17 @@
 
 > 用途：本文件是项目的**总索引**。当你在 VS 里"只看到部分代码、找不到某个模块"时，先查这里。
 > 维护约定：新增/合并模块后，请同步更新本文件与 `ModuleRegistry.cs`（模块元数据单一来源），`MainWindow.InitPages()` 会自动遍历注册。
-> 版本：随主程序 5.7.0。命名空间统一为 `WINHELP`；程序集名/EXE 名为「司南工具箱」（AppData 数据目录仍为 `WINHELP`）。
+> 版本：随主程序 5.8.0。命名空间统一为 `WINHELP`；程序集名/EXE 名为「司南工具箱」（AppData 数据目录仍为 `WINHELP`）。
+
+## v5.8.0 UI 状态优化（2026-08-18，基于 impeccable 设计原则审查）
+
+- **「一键优化」loading 反馈**：点击后顶栏与首页两个按钮同步切换为「转圈 + 优化中…」并禁用（禁用态透明度由全局隐式样式提供，0.6），完成后恢复；新增防重入守卫，优化进行中重复点击/命令面板重复触发被忽略。
+- **忙碌指示器复用**：新增 `BusyButton.cs`（转圈 + 文案 + 禁用三合一）与 `GlassTheme.xaml` 的 `SpinnerRing` 样式（270° 圆环旋转动画），后续长耗时操作可直接复用。
+- **UI 线程解卡**：一键优化前的「创建还原点 / 扫描大文件 / 查询回收站」改为后台线程执行，预检阶段界面不再卡死。
+- **禁用态视觉（全局）**：隐式 Button 样式新增 `IsEnabled=False → Opacity 0.6` 触发器，全应用扫描/清理/下载/测速等忙碌按钮统一获得禁用反馈。
+- **键盘焦点可见性（a11y）**：`ThemeManager.ApplyButtonTheme/ApplyIconButtonTheme` 为所有主题按钮设置 `FocusVisualStyle` 焦点环；侧栏导航项新增 `IsKeyboardFocused` 高亮触发。
+- **语义令牌收敛**：首页卡片边框 `#E6E9EF` → `CardBorder` 令牌；顶栏优化结果文字 `#27AE60` → 新增 `SuccessBrush` 令牌。
+- 版本同步：5.8.0（csproj / iss / SiteFinderPage / MODULES.md / README）。
 
 ## v5.7.0 许可证改为 MIT（2026-08-17）
 

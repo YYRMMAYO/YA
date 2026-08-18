@@ -2,7 +2,7 @@
 先前公示：本软件使用AI技术进行开发，人工进行维护
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Platform](https://img.shields.io/badge/platform-Windows%20x64-lightgrey.svg)
-![Version](https://img.shields.io/badge/version-5.7.0-brightgreen.svg)
+![Version](https://img.shields.io/badge/version-5.8.0-brightgreen.svg)
 
 > 一款完全免费、非盈利的 Windows 电脑辅助工具，专注于系统检测、清理优化、网络诊断与故障排查。
 > 本地运行、操作安全，绝不自动删除你的个人文件。
@@ -46,7 +46,7 @@
 ## 快速开始
 
 ### 方式一：直接下载运行
-从 [Releases](../../releases) 下载 `司南工具箱_Setup_v5.7.0.exe`（安装包）或 `司南工具箱.exe`（绿色版），在 Windows 10/11 x64 上双击即可运行。
+从 [Releases](../../releases) 下载 `司南工具箱_Setup_v5.8.0.exe`（安装包）或 `司南工具箱.exe`（绿色版），在 Windows 10/11 x64 上双击即可运行。
 
 ### 方式二：从源码构建
 ```bash
@@ -67,7 +67,7 @@ bin/Release/net10.0-windows/win-x64/publish/司南工具箱.exe
 ```bash
 "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "F:/new/WINHELP/1.9.0pre01.iss"
 ```
-产物：`dist/BAND/司南工具箱_Setup_v5.7.0.exe`
+产物：`dist/BAND/司南工具箱_Setup_v5.8.0.exe`
 
 ## 隐私与安全
 

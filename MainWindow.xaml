@@ -58,6 +58,10 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter Property="Background" Value="{DynamicResource GlassNavHoverBrush}"/>
                             </Trigger>
+                            <!-- v5.8.0（impeccable harden）：键盘 Tab 聚焦导航项时给出与悬停一致的反馈 -->
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource GlassNavHoverBrush}"/>
+                            </Trigger>
                             <Trigger Property="local:NavProps.IsActive" Value="True">
                                 <Setter TargetName="ActiveIndicator" Property="Opacity" Value="1"/>
                             </Trigger>
@@ -220,8 +224,8 @@
                             Click="BtnOptimize_Click"
                             shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
 
-                    <!-- 优化结果提示（完成后短暂显示，自动隐藏） -->
-                    <TextBlock x:Name="TxtOptResult" FontSize="12" Foreground="#27AE60"
+                    <!-- 优化结果提示（完成后短暂显示，自动隐藏；v5.8.0 改用语义 SuccessBrush 令牌） -->
+                    <TextBlock x:Name="TxtOptResult" FontSize="12" Foreground="{StaticResource SuccessBrush}"
                                VerticalAlignment="Center" Margin="0,0,14,0" MaxWidth="240"
                                TextTrimming="CharacterEllipsis" Visibility="Collapsed"
                                shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
