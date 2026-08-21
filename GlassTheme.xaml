@@ -3,42 +3,53 @@
                     xmlns:local="clr-namespace:WINHELP">
 
     <!-- ============================================================
-         液态玻璃主题样式表 (Liquid Glass Theme)
-         所有样式通过 DynamicResource 引用 ThemeManager 的共享画刷单例，
+         v5.9.0 设计契约 —— 「印谱 · 隔页标签」(Manual Tab Board)
+         seed key: 79e98b8e · form: rw-manual-acetate-tab-board · mode: operate
+         THESIS: 软件是一本摊开的盒装说明书——功能分区是全强度色板隔页，
+                 内容是悬浮其上的奶白醋酸酯阅读叶；拒绝"通用侧栏+白卡片"的工具默认排布。
+         OWN-WORLD: 暖纸底 #F2EEE5（整窗恒定，如摊开的说明书内页）+ 分区色板强调面
+                 （司南靛/氧化橙/紫罗兰/墨青）只出现在激活标签、欢迎横幅与印章徽标上；
+                 奶白 #FBF8F2 阅读叶卡片、暖发丝边 #E7E0D2、切口硬阴影（短距深影，非弥散玻璃影）；
+                 朱红仅用于错误，琥珀仅用于警示；单一正文字号 + Consolas 表格数字。
+         STORY: 用户凭色板地面颜色知道自己在哪个分区，凭左侧标签导轨知道自己在全书的哪一节。
+         FIRST VIEWPORT: 左侧 216px 标签导轨（顶部封面条品牌区），右侧奶白阅读叶承载首页横幅与功能卡；
+                 主操作「一键优化」为奶白印刷标签按钮，位于标题栏右侧。
+         RAISES: 示波器捐献"测量纪律"——数字一律等宽字体、琥珀警示态；
+                 折纸捐献"编号步骤纪律"——修复流程按序编号。
+         FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review,
+                 the verdict, DESIGN.md, and every shipping raster carrying its provenance.
+
+         实现说明：所有样式通过 DynamicResource 引用 ThemeManager 的共享画刷单例，
          切换/拖动滑块时画刷 .Color 变化即实时全窗刷新。
          严禁使用 UIElement.Opacity 改透明度，会把子元素也变虚。
          ============================================================ -->
 
-    <!-- 玻璃效果资源：阴影 + 模糊（v5.1.0：阴影整体减淡，更简洁干净） -->
-    <DropShadowEffect x:Key="GlassShadow" BlurRadius="16" ShadowDepth="1" Direction="270" Opacity="0.05"/>
+    <!-- 切口硬阴影：短距、偏移、较实——像裁切纸页压在色板上的投影（替代弥散玻璃影） -->
+    <DropShadowEffect x:Key="GlassShadow" BlurRadius="7" ShadowDepth="3" Direction="270" Opacity="0.18"/>
     <BlurEffect x:Key="GlassBlur" Radius="30" KernelType="Gaussian"/>
 
     <!-- 卡片阴影别名（与 MainWindow 的 CardShadow 视觉一致）。
-         放在 Application 级资源，使任意 UserControl 在构造函数阶段（尚未挂入可视化树、
-         无法向上查找到 MainWindow.Resources）也能通过 FindResource("CardShadow") 取到，
-         避免 AI 密钥获取教程等页面在构建卡片时抛 ResourceReferenceKeyNotFoundException 而崩溃。 -->
-    <DropShadowEffect x:Key="CardShadow" BlurRadius="16" ShadowDepth="1" Direction="270" Opacity="0.05"/>
+         放在 Application 级资源，使任意 UserControl 在构造函数阶段也能取到。 -->
+    <DropShadowEffect x:Key="CardShadow" BlurRadius="7" ShadowDepth="3" Direction="270" Opacity="0.18"/>
+    <DropShadowEffect x:Key="PopShadow" BlurRadius="10" ShadowDepth="4" Direction="270" Opacity="0.22"/>
 
-    <!-- 高光描边笔刷：1px 白色高光（用于玻璃卡边缘） -->
-    <SolidColorBrush x:Key="GlassHighlight" Color="#80FFFFFF"/>
+    <!-- 高光描边笔刷：1px 白色高光（用于叶缘） -->
+    <SolidColorBrush x:Key="GlassHighlight" Color="#70FFFFFF"/>
 
-    <!-- 卡片/面板实边框（v5.1.0：浅灰实边更清晰，替代半透明白高光） -->
-    <SolidColorBrush x:Key="CardBorder" Color="#E3E8EF"/>
+    <!-- 暖发丝实边框：奶白叶的裁切边 -->
+    <SolidColorBrush x:Key="CardBorder" Color="#E7E0D2"/>
 
-    <!-- 描边浅色：用于卡片内细分割线 -->
-    <SolidColorBrush x:Key="GlassDivider" Color="#20FFFFFF"/>
+    <!-- 描边浅色：用于叶内细分割线 -->
+    <SolidColorBrush x:Key="GlassDivider" Color="#242A2520"/>
 
-    <!-- 顶栏分隔线（深色模式） -->
-    <SolidColorBrush x:Key="GlassDividerDark" Color="#15000000"/>
+    <!-- 分隔线（深色模式） -->
+    <SolidColorBrush x:Key="GlassDividerDark" Color="#24FFFFFF"/>
 
-    <!-- 语义色：成功（完成提示文字，如顶栏「已清理并释放」） -->
+    <!-- 语义色：成功（完成提示文字） -->
     <SolidColorBrush x:Key="SuccessBrush" Color="#1E9E5A"/>
 
     <!-- ============================================================
-         忙碌转圈（v5.8.0，impeccable 状态完备检查）：
-         长耗时操作（如「一键优化」）按钮内嵌的加载指示器。
-         由 BusyButton.SetBusy 在运行时注入按钮 Content，
-         Stroke 由使用方按按钮前景色覆盖（白字按钮→白圈、强调字按钮→强调色）。
+         忙碌转圈：长耗时操作按钮内嵌加载指示器。
          ============================================================ -->
     <Style x:Key="SpinnerRing" TargetType="Path">
         <Setter Property="Width" Value="14"/>
@@ -69,83 +80,115 @@
 
     <!-- ============================================================
          玻璃画刷默认值（兜底）
-         与 ThemeManager 的共享画刷单例初始色一致。RegisterGlassResources()
-         会在启动时用可实时刷新的单例覆盖这些键；若注册未执行，DynamicResource
-         也能回退到此处的安全默认值，避免卡片因找不到画刷而变透明。
+         与 ThemeManager 的共享画刷单例初始色一致（v5.9.0 印谱世界）：
+         卡片/面板 = 奶白醋酸酯叶；侧栏/顶栏 = 透明（让分区色板地面透出）。
+         RegisterGlassResources() 会在启动时用可实时刷新的单例覆盖这些键。
          ============================================================ -->
-    <SolidColorBrush x:Key="GlassCardBrush" Color="#A6FFFFFF"/>
-    <SolidColorBrush x:Key="GlassPanelBrush" Color="#8CFFFFFF"/>
-    <SolidColorBrush x:Key="GlassSidebarBrush" Color="#8CFFFFFF"/>
-    <SolidColorBrush x:Key="GlassTopBarBrush" Color="#8CFFFFFF"/>
-    <SolidColorBrush x:Key="GlassPillBrush" Color="#70FFFFFF"/>
-    <SolidColorBrush x:Key="GlassSearchBrush" Color="#70FFFFFF"/>
-    <SolidColorBrush x:Key="GlassNavHoverBrush" Color="#224A90D9"/>
-    <SolidColorBrush x:Key="GlassNavActiveBrush" Color="#404AD0F5"/>
+    <SolidColorBrush x:Key="GlassCardBrush" Color="#F2FAF7F1"/>
+    <SolidColorBrush x:Key="GlassPanelBrush" Color="#E8FAF7F1"/>
+    <SolidColorBrush x:Key="GlassSidebarBrush" Color="#00FFFFFF"/>
+    <SolidColorBrush x:Key="GlassTopBarBrush" Color="#00FFFFFF"/>
+    <SolidColorBrush x:Key="GlassPillBrush" Color="#8CFFFFFF"/>
+    <SolidColorBrush x:Key="GlassSearchBrush" Color="#8CFFFFFF"/>
+    <SolidColorBrush x:Key="GlassNavHoverBrush" Color="#22FFFFFF"/>
+    <SolidColorBrush x:Key="GlassNavActiveBrush" Color="#F2FAF7F1"/>
 
-    <!-- v5.3.0 强调色兜底（ThemeManager.RegisterGlassResources 会在启动时注册实时刷新单例覆盖） -->
-    <SolidColorBrush x:Key="AccentBrush" Color="#4A90D9"/>
-    <SolidColorBrush x:Key="AccentTextBrush" Color="#4A90D9"/>
-    <Color x:Key="AccentColor">#4A90D9</Color>
-    <Color x:Key="DarkerColor">#3B77B5</Color>
+    <!-- v5.3.0 强调色兜底（ThemeManager.RegisterGlassResources 会在启动时注册实时刷新单例覆盖）
+         v5.9.0 默认强调色 = 司南靛 #34558B -->
+    <SolidColorBrush x:Key="AccentBrush" Color="#34558B"/>
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#34558B"/>
+    <Color x:Key="AccentColor">#34558B</Color>
+    <Color x:Key="DarkerColor">#29426E</Color>
 
-    <!-- 语义文字画刷（O2 深色主题文字对比度）：随明暗主题自动反色。
-         默认深色值（浅色玻璃表面上清晰可读）；星空/极光深色模式下由 ThemeManager.ApplyGlass
-         翻为浅色。XAML 通过 DynamicResource 引用，切换主题即时刷新。 -->
-    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#2C3E50"/>
-    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#7F8C8D"/>
-    <SolidColorBrush x:Key="TextMutedBrush" Color="#95A5A6"/>
-    <SolidColorBrush x:Key="IconBrush" Color="#5F6B7A"/>
-    <!-- 仅用于直接绘制在深色背景上的文字（星空/极光下翻为浅色），兜底深灰 -->
-    <SolidColorBrush x:Key="TextOnDarkBrush" Color="#2C3E50"/>
+    <!-- 语义文字画刷：墨色系（绘制在奶白叶上）。
+         星空/壁纸模式下由 ThemeManager.ApplyGlass 维护。 -->
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#2A2520"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#6E655A"/>
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#98897A"/>
+    <SolidColorBrush x:Key="IconBrush" Color="#5C5348"/>
+    <!-- 直接绘制在分区色板强调面（激活标签/横幅）上的文字，恒为奶白 -->
+    <SolidColorBrush x:Key="TextOnDarkBrush" Color="#F7F3EA"/>
+    <!-- 纸面结构文字（导轨/标题栏）：暖纸上为墨色；壁纸/星空下由 ThemeManager 翻为奶白 -->
+    <SolidColorBrush x:Key="NavTextBrush" Color="#2A2520"/>
+    <!-- 页面内页头/分组标题：星空下翻奶白，其余维持墨色 -->
+    <SolidColorBrush x:Key="HeaderTextBrush" Color="#2A2520"/>
 
     <!-- ============================================================
-         玻璃卡片：用于内容区块 (HomePage 卡片、模块内容卡等)
-         Background 引用共享画刷 GlassCardBrush（DynamicResource）
+         阅读叶卡片：内容区块（首页卡片、模块内容卡等）
+         奶白醋酸酯叶 + 暖发丝裁切边 + 切口硬阴影
          ============================================================ -->
     <Style x:Key="GlassCard" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource GlassCardBrush}"/>
         <Setter Property="BorderBrush" Value="{StaticResource CardBorder}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="CornerRadius" Value="6"/>
         <Setter Property="Effect" Value="{StaticResource GlassShadow}"/>
     </Style>
 
-    <!-- 玻璃面板：用于大区块（顶栏、状态栏、设置页内面板） -->
+    <!-- 阅读面板：大区块（顶栏浮层、设置页内面板） -->
     <Style x:Key="GlassPanel" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource GlassPanelBrush}"/>
         <Setter Property="BorderBrush" Value="{StaticResource CardBorder}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="CornerRadius" Value="6"/>
     </Style>
 
-    <!-- 侧边栏：右侧导航（不带阴影、左侧描边分隔） -->
+    <!-- 导航导轨：阶梯标签导轨（透明，让分区色板透出；右缘细分割线） -->
     <Style x:Key="GlassSidebar" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource GlassSidebarBrush}"/>
         <Setter Property="BorderBrush" Value="{StaticResource GlassDividerDark}"/>
-        <Setter Property="BorderThickness" Value="1,0,0,0"/>
+        <Setter Property="BorderThickness" Value="0,0,1,0"/>
     </Style>
 
-    <!-- 顶栏：标题栏（带底部细描边） -->
+    <!-- 标题栏：透明浮于色板上（底部细分割线） -->
     <Style x:Key="GlassTopBar" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource GlassTopBarBrush}"/>
         <Setter Property="BorderBrush" Value="{StaticResource GlassDividerDark}"/>
         <Setter Property="BorderThickness" Value="0,0,0,1"/>
-        <Setter Property="Effect">
-            <Setter.Value>
-                <DropShadowEffect BlurRadius="12" ShadowDepth="1" Direction="270" Opacity="0.04"/>
-            </Setter.Value>
-        </Setter>
     </Style>
 
-    <!-- 搜索框外框：包裹图标+TextBox 的圆角容器 -->
+    <!-- 搜索框外框：色板上的半透明白胶囊 -->
     <Style x:Key="GlassSearchFrame" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource GlassSearchBrush}"/>
-        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="CornerRadius" Value="4"/>
         <Setter Property="Height" Value="36"/>
         <Setter Property="Width" Value="240"/>
     </Style>
 
-    <!-- 工具栏按钮：用于设置页底部按钮（带玻璃感） -->
+    <!-- 印刷标签按钮：奶白底 + 墨字 + 发丝边（主操作在色板上的形态） -->
+    <Style x:Key="PrintedLabelButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="Padding" Value="16,0"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="#2A2520"/>
+        <Setter Property="Background" Value="#FAF7F1"/>
+        <Setter Property="BorderBrush" Value="#D8CFC0"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bg" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="4" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="#FFFFFF"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="#EFEAE0"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 工具栏按钮：设置页底部按钮 -->
     <Style x:Key="GlassToolbarButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Height" Value="36"/>
         <Setter Property="FontSize" Value="13"/>
@@ -158,7 +201,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border Background="{TemplateBinding Background}"
-                            CornerRadius="8">
+                            CornerRadius="4">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                 </ControlTemplate>
@@ -169,16 +212,16 @@
     <!-- 选中徽章（主题色选择后的高亮条） -->
     <Style x:Key="GlassSelectedBadge" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource GlassPillBrush}"/>
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="CornerRadius" Value="4"/>
         <Setter Property="Padding" Value="10,6"/>
         <Setter Property="HorizontalAlignment" Value="Left"/>
         <Setter Property="Margin" Value="0,16,0,0"/>
     </Style>
 
-    <!-- 通用半透明小卡：用在玻璃面板内的二级卡 (如"复制链接"卡) -->
+    <!-- 通用半透明小卡：叶内二级卡 -->
     <Style x:Key="GlassInnerCard" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource GlassPillBrush}"/>
-        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="CornerRadius" Value="4"/>
         <Setter Property="Padding" Value="10,6"/>
     </Style>
 
@@ -195,15 +238,15 @@
     <!-- 状态指示灯卡片（设置页内 CPU/内存/网络用） -->
     <Style x:Key="GlassPillMini" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource GlassPillBrush}"/>
-        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="CornerRadius" Value="4"/>
         <Setter Property="Padding" Value="10,6"/>
     </Style>
 
-    <!-- 浅色代码/输出面板（v5.1.0：替代纯黑控制台，蓝白清爽；用于端口/蓝屏/报告等只读输出） -->
+    <!-- 纸面输出面板：只读输出（端口/蓝屏/报告等），米纸底 + 墨字 + 等宽字体（测量纪律） -->
     <Style x:Key="CodePanel" TargetType="TextBox">
-        <Setter Property="Background" Value="#F7F9FB"/>
-        <Setter Property="Foreground" Value="#3A4A5A"/>
-        <Setter Property="BorderBrush" Value="#E3E8EF"/>
+        <Setter Property="Background" Value="#FCFAF5"/>
+        <Setter Property="Foreground" Value="#4A4438"/>
+        <Setter Property="BorderBrush" Value="#E7E0D2"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="FontFamily" Value="Consolas"/>
         <Setter Property="FontSize" Value="12"/>
@@ -211,15 +254,12 @@
         <Setter Property="IsUndoEnabled" Value="False"/>
         <Setter Property="Padding" Value="10"/>
         <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
-        <Setter Property="CaretBrush" Value="#3A4A5A"/>
-        <Setter Property="SelectionBrush" Value="#C9DDF3"/>
+        <Setter Property="CaretBrush" Value="#4A4438"/>
+        <Setter Property="SelectionBrush" Value="#E8DFC8"/>
     </Style>
 
     <!-- ============================================================
-         玻璃滚动条 / ScrollViewer（悬浮式，不占布局宽度）
-         - 滚动条以半透明玻璃质感浮在右侧/底部边缘，平时自动隐藏，
-           鼠标悬停（含滚轮滚动时）淡入，不遮挡内容点击。
-         - ScrollViewer 模板将滚动条叠加在内容之上而非占用独立列宽。
+         滚动条 / ScrollViewer（悬浮式，不占布局宽度）
          ============================================================ -->
 
     <!-- 滚动条轨道空白处（点击翻页）按钮：透明 -->
@@ -237,26 +277,21 @@
         </Setter>
     </Style>
 
-    <!-- 滚动条滑块（Thumb）：v5.1.0 柔和浅灰蓝，hover 主色 -->
+    <!-- 滚动条滑块（Thumb）：暖灰纸轴，hover 强调色 -->
     <Style x:Key="GlassScrollBarThumb" TargetType="Thumb">
         <Setter Property="OverridesDefaultStyle" Value="True"/>
-        <Setter Property="Background" Value="#C9D4E0"/>
         <Setter Property="Focusable" Value="False"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
-                    <Border x:Name="ThumbBorder" Background="#C9D4E0" CornerRadius="4"
-                            Margin="2" SnapsToDevicePixels="True">
-                        <Border.Effect>
-                            <DropShadowEffect BlurRadius="4" ShadowDepth="0" Opacity="0.15" Color="#2C3E50"/>
-                        </Border.Effect>
-                    </Border>
+                    <Border x:Name="ThumbBorder" Background="#CFC5B4" CornerRadius="3"
+                            Margin="2" SnapsToDevicePixels="True"/>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="ThumbBorder" Property="Background" Value="#9FB6CC"/>
+                            <Setter TargetName="ThumbBorder" Property="Background" Value="#B3A691"/>
                         </Trigger>
                         <Trigger Property="IsDragging" Value="True">
-                            <Setter TargetName="ThumbBorder" Property="Background" Value="#4A90D9"/>
+                            <Setter TargetName="ThumbBorder" Property="Background" Value="{DynamicResource AccentBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -350,7 +385,7 @@
     </Style>
 
     <!-- ============================================================
-         玻璃滑块（Slider）：用于"个性装扮"模糊/透明度调节，拖动更顺滑现代
+         滑块（Slider）：个性装扮调节
          ============================================================ -->
     <Style x:Key="GlassSliderFill" TargetType="RepeatButton">
         <Setter Property="OverridesDefaultStyle" Value="True"/>
@@ -359,7 +394,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RepeatButton">
-                    <Border Height="6" CornerRadius="3" Background="#4A90D9" VerticalAlignment="Center"/>
+                    <Border Height="4" CornerRadius="2" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -372,7 +407,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RepeatButton">
-                    <Border Height="6" CornerRadius="3" Background="#D5DEE8" VerticalAlignment="Center"/>
+                    <Border Height="4" CornerRadius="2" Background="#D8CFC0" VerticalAlignment="Center"/>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -383,62 +418,36 @@
 
     <Style x:Key="GlassSliderThumb" TargetType="Thumb">
         <Setter Property="OverridesDefaultStyle" Value="True"/>
-        <Setter Property="Width" Value="18"/>
+        <Setter Property="Width" Value="16"/>
         <Setter Property="Height" Value="12"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
-                    <Border x:Name="Dot" Width="18" Height="12" CornerRadius="4"
-                            Background="White" BorderBrush="#4A90D9" BorderThickness="3">
+                    <Border x:Name="Dot" Width="16" Height="12" CornerRadius="3"
+                            Background="#FAF7F1" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="3">
                         <Border.RenderTransform>
                             <ScaleTransform x:Name="DotScale" ScaleX="1" ScaleY="1"/>
                         </Border.RenderTransform>
                         <Border.RenderTransformOrigin>0.5,0.5</Border.RenderTransformOrigin>
-                        <Border.Effect>
-                            <DropShadowEffect x:Name="DotGlow" BlurRadius="3" ShadowDepth="0" Opacity="0.30" Color="#2C3E50"/>
-                        </Border.Effect>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <!-- 悬停：平滑放大 + 高亮 -->
                         <Trigger Property="IsMouseOver" Value="True">
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="DotScale" Storyboard.TargetProperty="ScaleX" To="1.18" Duration="0:0:0.18" EasingFunction="{StaticResource GlassEase}"/>
-                                        <DoubleAnimation Storyboard.TargetName="DotScale" Storyboard.TargetProperty="ScaleY" To="1.18" Duration="0:0:0.18" EasingFunction="{StaticResource GlassEase}"/>
+                                        <DoubleAnimation Storyboard.TargetName="DotScale" Storyboard.TargetProperty="ScaleX" To="1.18" Duration="0:0:0.09"/>
+                                        <DoubleAnimation Storyboard.TargetName="DotScale" Storyboard.TargetProperty="ScaleY" To="1.18" Duration="0:0:0.09"/>
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.EnterActions>
                             <Trigger.ExitActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="DotScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.18" EasingFunction="{StaticResource GlassEase}"/>
-                                        <DoubleAnimation Storyboard.TargetName="DotScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.18" EasingFunction="{StaticResource GlassEase}"/>
+                                        <DoubleAnimation Storyboard.TargetName="DotScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.09"/>
+                                        <DoubleAnimation Storyboard.TargetName="DotScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.09"/>
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
-                            <Setter TargetName="Dot" Property="Background" Value="#EAF2FB"/>
-                            <Setter TargetName="Dot" Property="BorderBrush" Value="#3A7BC8"/>
-                        </Trigger>
-                        <!-- 拖动：外发光增强，提示"正在调节" -->
-                        <Trigger Property="IsDragging" Value="True">
-                            <Trigger.EnterActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="DotGlow" Storyboard.TargetProperty="BlurRadius" To="8" Duration="0:0:0.18" EasingFunction="{StaticResource GlassEase}"/>
-                                        <DoubleAnimation Storyboard.TargetName="DotGlow" Storyboard.TargetProperty="Opacity" To="0.5" Duration="0:0:0.18" EasingFunction="{StaticResource GlassEase}"/>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="DotGlow" Storyboard.TargetProperty="BlurRadius" To="3" Duration="0:0:0.18" EasingFunction="{StaticResource GlassEase}"/>
-                                        <DoubleAnimation Storyboard.TargetName="DotGlow" Storyboard.TargetProperty="Opacity" To="0.30" Duration="0:0:0.18" EasingFunction="{StaticResource GlassEase}"/>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.ExitActions>
-                            <Setter TargetName="Dot" Property="BorderBrush" Value="#2E6FB0"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -471,28 +480,17 @@
     </Style>
 
     <!-- ============================================================
-         QQ 风格窗口标题栏（半透明蓝渐变 + 自绘窗口按钮）
-         配合 MainWindow 的 WindowChrome 使用：
-         - 背景 QQCaptionBrush 为蓝色 alpha 0.80→0.60 渐变
-         - QQCaptionButton 默认半透明白底，hover 白色高亮
-         - QQCloseButton hover 红底 (#E81123)
+         遗留标题栏样式（部分工具窗口仍在引用，保持兼容）
          ============================================================ -->
-
-    <!-- QQ 标题栏渐变背景：上深下浅，覆盖整个窗口顶部宽度（含关闭按钮区） -->
     <LinearGradientBrush x:Key="QQCaptionBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#CC4A90D9" Offset="0"/>
-        <GradientStop Color="#994A90D9" Offset="1"/>
+        <GradientStop Color="#CC34558B" Offset="0"/>
+        <GradientStop Color="#9934558B" Offset="1"/>
     </LinearGradientBrush>
 
-    <!-- 标题栏分隔线 -->
     <SolidColorBrush x:Key="QQCaptionBorder" Color="#15000000"/>
 
     <!-- ============================================================
          全局字体（个性装扮 → 字体模块）
-         - AppFontFamily 默认微软雅黑，ThemeManager.ApplyFont() 会在启动时
-           与切换字体时更新该资源；XAML 通过 DynamicResource 引用后实时刷新。
-         - 隐式样式让 TextBlock / Control 默认继承该字体；FontFamily 是可继承属性，
-           设置窗口根后会级联到所有未显式指定字体的子元素（含显式样式按钮）。
          ============================================================ -->
     <FontFamily x:Key="AppFontFamily">Microsoft YaHei</FontFamily>
 
@@ -540,13 +538,12 @@
         </Setter>
     </Style>
 
-    <!-- 关闭按钮：hover 圆形红底 (#E81123)，X 字形居中高亮，更现代 -->
+    <!-- 关闭按钮：hover 圆形红底 -->
     <Style x:Key="QQCloseButton" TargetType="Button" BasedOn="{StaticResource QQCaptionButton}">
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid>
-                        <!-- 悬停时显形的圆形红底（默认透明，居中于 46×56 按钮区） -->
                         <Border x:Name="HoverCircle" Width="34" Height="34" CornerRadius="17"
                                 Background="Transparent"
                                 HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -567,18 +564,11 @@
     </Style>
 
     <!-- ============================================================
-         全局按键点击动画（v4.0.0）
-         - 隐式样式：所有未显式指定 Style 的 Button 自动获得 ClickAnim。
-         - 显式指定了 Style 的按钮（如 GlassToolbarButton / QQCaptionButton 等）
-           已通过 BasedOn="{StaticResource {x:Type Button}}" 继承本样式，从而也获得动画。
-         - 行为本身只修改 RenderTransform（按压缩小 + 回弹放大），不影响外观。
+         全局按键点击动画
          ============================================================ -->
     <Style TargetType="Button">
         <Setter Property="local:ClickAnim.IsEnabled" Value="True"/>
         <Style.Triggers>
-            <!-- v5.8.0（impeccable 状态检查）：禁用时整体降透明度，
-                 长耗时操作（扫描/清理/下载等）进入忙碌态有明确视觉反馈。
-                 显式设置了 Opacity 的按钮以局部值为准，不受影响。 -->
             <Trigger Property="IsEnabled" Value="False">
                 <Setter Property="Opacity" Value="0.6"/>
             </Trigger>

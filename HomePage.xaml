@@ -1,4 +1,4 @@
-﻿<!-- 导航模块 key="home"：对应 HomePage.xaml.cs，由 MainWindow 注册。详见 MODULES.md -->
+<!-- 导航模块 key="home"：对应 HomePage.xaml.cs，由 MainWindow 注册。详见 MODULES.md -->
 <UserControl x:Class="WINHELP.HomePage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -6,15 +6,14 @@
              xmlns:loc="clr-namespace:WINHELP"
              Background="Transparent">
     <UserControl.Resources>
-        <!-- 功能卡片（v5.6.0：圆角更大、悬浮感更强，图标徽标更醒目；
-             v5.8.0：边框改 CardBorder 令牌，与 GlassCard 一致、明暗主题统一） -->
+        <!-- 功能卡片（v5.9.0「印谱 · 隔页标签」：奶白阅读叶 + 暖发丝边 + 切口硬阴影） -->
         <Style x:Key="HomeCard" TargetType="Border">
             <Setter Property="Width" Value="240"/>
             <Setter Property="Height" Value="132"/>
             <Setter Property="Background" Value="{DynamicResource GlassCardBrush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource CardBorder}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="Margin" Value="0,0,16,16"/>
             <Setter Property="Padding" Value="18,14"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -22,26 +21,26 @@
             <Setter Property="local:ClickAnim.HoverScale" Value="1.02"/>
             <Setter Property="Effect">
                 <Setter.Value>
-                    <DropShadowEffect BlurRadius="16" ShadowDepth="1" Direction="270" Opacity="0.06"/>
+                    <DropShadowEffect BlurRadius="7" ShadowDepth="3" Direction="270" Opacity="0.18"/>
                 </Setter.Value>
             </Setter>
         </Style>
 
-        <!-- 首字徽标底盘（强调色淡底圆角块） -->
+        <!-- 首字徽标底盘（印章式方角块） -->
         <Style x:Key="IconChip" TargetType="Border">
             <Setter Property="Width" Value="40"/>
             <Setter Property="Height" Value="40"/>
-            <Setter Property="CornerRadius" Value="11"/>
+            <Setter Property="CornerRadius" Value="4"/>
             <Setter Property="Background" Value="{DynamicResource GlassNavActiveBrush}"/>
             <Setter Property="HorizontalAlignment" Value="Left"/>
             <Setter Property="VerticalAlignment" Value="Top"/>
         </Style>
 
-        <!-- 分组标题 -->
+        <!-- 分组标题（纸面结构文字：纸上墨色 / 壁纸薄纱上奶白） -->
         <Style x:Key="SectionHeader" TargetType="TextBlock">
             <Setter Property="FontSize" Value="13.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{DynamicResource TextOnDarkBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource HeaderTextBrush}"/>
             <Setter Property="Margin" Value="2,6,0,12"/>
         </Style>
     </UserControl.Resources>
@@ -66,7 +65,7 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- 日期块 -->
-                    <Border Grid.Column="0" Width="58" Height="58" CornerRadius="14"
+                    <Border Grid.Column="0" Width="58" Height="58" CornerRadius="4"
                             Background="#33FFFFFF" VerticalAlignment="Center">
                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                             <TextBlock x:Name="TxtHeroDay" Text="--" FontSize="21" FontWeight="Bold"

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <Version>5.8.0</Version>
+    <Version>5.9.0</Version>
     <Copyright>Copyright (c) 2025-2026 YYRMM. Licensed under MIT</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <AssemblyName>司南工具箱</AssemblyName>

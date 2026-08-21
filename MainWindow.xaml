@@ -11,7 +11,7 @@
         MinHeight="700" MinWidth="920"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
-        Background="#F0F2F5">
+        Background="#F2EEE5">
 
     <!-- WindowChrome：保留系统阴影 + 拖拽 + 任务栏缩略图（标题栏高度 48） -->
     <WindowChrome.WindowChrome>
@@ -23,45 +23,54 @@
     </WindowChrome.WindowChrome>
 
     <Window.Resources>
-        <!-- 轻量阴影：仅大卡 / 弹层使用，避免厚重 -->
-        <DropShadowEffect x:Key="CardShadow" BlurRadius="18" ShadowDepth="1" Direction="270" Opacity="0.06"/>
-        <DropShadowEffect x:Key="PopShadow" BlurRadius="24" ShadowDepth="2" Direction="270" Opacity="0.10"/>
+        <!-- 切口硬阴影：仅大卡 / 弹层使用 -->
+        <DropShadowEffect x:Key="CardShadow" BlurRadius="7" ShadowDepth="3" Direction="270" Opacity="0.18"/>
+        <DropShadowEffect x:Key="PopShadow" BlurRadius="10" ShadowDepth="4" Direction="270" Opacity="0.22"/>
 
-        <!-- ===== 导航项样式（v5.6.0：右侧导引栏，图标徽标 + 文字，激活指示条朝向内容区） ===== -->
+        <!-- ===== 导航项样式（v5.9.0「印谱 · 隔页标签」：左侧阶梯标签导轨。
+              未激活 = 暖纸上的墨字标签；激活 = 分区色板隔页（强调色实底 + 奶白文字 + 冲孔标记）。
+              激活项底色由 SetActiveNav 按分区写入。 ===== -->
         <Style x:Key="NavItemStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Height" Value="44"/>
-            <Setter Property="Margin" Value="10,2"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Margin" Value="12,2"/>
             <Setter Property="Padding" Value="12,0"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FontSize" Value="13.5"/>
-            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{DynamicResource NavTextBrush}"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Grid>
-                            <Border Background="{TemplateBinding Background}"
-                                    CornerRadius="10"
+                            <Border x:Name="TabBg" Background="{TemplateBinding Background}"
+                                    CornerRadius="4"
                                     Padding="{TemplateBinding Padding}">
                                 <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
                             </Border>
-                            <!-- 激活指示条：位于按钮左侧、面向内容区 -->
-                            <Border x:Name="ActiveIndicator" Width="3" Height="20"
-                                    CornerRadius="2" HorizontalAlignment="Left" VerticalAlignment="Center"
-                                    Background="{DynamicResource AccentBrush}" Margin="1,0,0,0"
+                            <!-- 激活标记：标签左缘的奶白冲孔方点 -->
+                            <Border x:Name="ActiveIndicator" Width="4" Height="16"
+                                    CornerRadius="1" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                    Background="{DynamicResource TextOnDarkBrush}" Margin="-1,0,0,0"
                                     Opacity="0"/>
                         </Grid>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="{DynamicResource GlassNavHoverBrush}"/>
-                            </Trigger>
-                            <!-- v5.8.0（impeccable harden）：键盘 Tab 聚焦导航项时给出与悬停一致的反馈 -->
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter Property="Background" Value="{DynamicResource GlassNavHoverBrush}"/>
-                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                    <Condition Property="local:NavProps.IsActive" Value="False"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="TabBg" Property="Background" Value="{DynamicResource GlassNavHoverBrush}"/>
+                            </MultiTrigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsKeyboardFocused" Value="True"/>
+                                    <Condition Property="local:NavProps.IsActive" Value="False"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="TabBg" Property="Background" Value="{DynamicResource GlassNavHoverBrush}"/>
+                            </MultiTrigger>
                             <Trigger Property="local:NavProps.IsActive" Value="True">
                                 <Setter TargetName="ActiveIndicator" Property="Opacity" Value="1"/>
                             </Trigger>
@@ -71,21 +80,21 @@
             </Setter>
         </Style>
 
-        <!-- 导航选中样式：强调色浅底 + 强调色文字 -->
+        <!-- 导航选中样式：分区色板隔页底（由代码按分区写入）+ 奶白文字 -->
         <Style x:Key="NavItemActiveStyle" TargetType="Button" BasedOn="{StaticResource NavItemStyle}">
-            <Setter Property="Background" Value="{DynamicResource GlassNavActiveBrush}"/>
-            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextOnDarkBrush}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
 
-        <!-- 侧栏分组标题 -->
+        <!-- 导轨分组标题（暖纸上的墨色小字） -->
         <Style x:Key="NavGroupHeader" TargetType="TextBlock">
             <Setter Property="FontSize" Value="11"/>
-            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
-            <Setter Property="Margin" Value="24,14,0,4"/>
+            <Setter Property="Foreground" Value="{DynamicResource NavTextBrush}"/>
+            <Setter Property="Opacity" Value="0.62"/>
+            <Setter Property="Margin" Value="26,14,0,4"/>
         </Style>
 
-        <!-- 标题栏按钮（Win11 风格：40×32 悬浮胶囊，悬停浅灰，关闭悬停红） -->
+        <!-- 标题栏按钮（悬浮于暖纸上：40×32，悬停中性薄纱，关闭悬停红） -->
         <Style x:Key="CaptionBtn" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Width" Value="40"/>
             <Setter Property="Height" Value="32"/>
@@ -94,19 +103,19 @@
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource NavTextBrush}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="6">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="4">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#14000000"/>
+                                <Setter TargetName="Bg" Property="Background" Value="#20808080"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#24000000"/>
+                                <Setter TargetName="Bg" Property="Background" Value="#30808080"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -114,12 +123,12 @@
             </Setter>
         </Style>
 
-        <!-- 关闭按钮：悬停 Win11 红（#C42B1C）圆角底 + 白叉（字形随 Foreground 变色） -->
+        <!-- 关闭按钮：悬停红底 + 白叉 -->
         <Style x:Key="CaptionCloseBtn" TargetType="Button" BasedOn="{StaticResource CaptionBtn}">
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="6">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="4">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -143,7 +152,7 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- 玻璃模糊背景层 + 星空装饰层（v5.6.0：覆盖整窗含标题栏，避免 Acrylic/星空下顶栏仍是"白色默认框"） -->
+        <!-- 模糊背景层 + 星空装饰层（壁纸/星空模式下覆盖整窗） -->
         <Image x:Name="BackdropImage" Grid.RowSpan="2"
                Stretch="UniformToFill" Visibility="Collapsed"
                Effect="{StaticResource GlassBlur}"
@@ -153,7 +162,7 @@
                 Background="Transparent" Visibility="Collapsed"
                 HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
 
-        <!-- ===== 顶部标题栏（浅色，主题感知） ===== -->
+        <!-- ===== 顶部标题栏（透明浮于分区色板上） ===== -->
         <Border Grid.Row="0" Name="CaptionBar" Style="{StaticResource GlassTopBar}">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -162,36 +171,32 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- 品牌区 -->
+                <!-- 品牌区（封面条：司字印章 + 名称 + 版本） -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="20,0,0,0" VerticalAlignment="Center">
-                    <Border Width="26" Height="26" CornerRadius="7" VerticalAlignment="Center">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="{DynamicResource AccentColor}" Offset="0"/>
-                                <GradientStop Color="{DynamicResource DarkerColor}" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <TextBlock Text="司" FontSize="13" FontWeight="Bold" Foreground="White"
+                    <Border Width="26" Height="26" CornerRadius="4" VerticalAlignment="Center"
+                            Background="#FAF7F1">
+                        <TextBlock Text="司" FontSize="13" FontWeight="Bold" Foreground="#34558B"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
-                    <TextBlock x:Name="TxtBrand" FontSize="14.5" FontWeight="SemiBold"
-                               Foreground="{DynamicResource TextPrimaryBrush}"
+                    <TextBlock x:Name="TxtBrand" FontSize="14" FontWeight="SemiBold"
+                               Foreground="{DynamicResource NavTextBrush}"
                                VerticalAlignment="Center" Margin="10,0,0,0"/>
-                    <TextBlock x:Name="TxtVersion" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                    <TextBlock x:Name="TxtVersion" FontSize="11" Foreground="{DynamicResource NavTextBrush}"
+                               Opacity="0.62" FontFamily="Consolas"
                                VerticalAlignment="Center" Margin="8,0,0,0"/>
                 </StackPanel>
 
                 <!-- 当前页标题 -->
                 <TextBlock Grid.Column="1" x:Name="TxtPageTitle"
-                           FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
+                           FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource NavTextBrush}"
                            VerticalAlignment="Center" HorizontalAlignment="Center"
                            TextTrimming="CharacterEllipsis"/>
 
                 <!-- 右侧：搜索 + 一键优化 + 窗口按钮 -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
 
-                    <!-- 搜索框（浅色胶囊，矢量放大镜图标） -->
-                    <Border Background="#12000000" CornerRadius="8" Margin="0,0,12,0" Height="32"
+                    <!-- 搜索框（暖纸上的奶白胶囊） -->
+                    <Border Background="{DynamicResource GlassSearchBrush}" CornerRadius="4" Margin="0,0,12,0" Height="32"
                             VerticalAlignment="Center">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -201,12 +206,12 @@
                             <Path Grid.Column="0" Width="12" Height="12" Stretch="Uniform" Margin="10,0,0,0"
                                   VerticalAlignment="Center"
                                   Data="M9,9 L14,14 M10.5,6 A4.5,4.5 0 1,1 1.5,6 A4.5,4.5 0 1,1 10.5,6"
-                                  Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.4"
+                                  Stroke="{DynamicResource IconBrush}" StrokeThickness="1.4"
                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                             <TextBox Grid.Column="1" x:Name="TxtSearch" Width="150" Height="30" Margin="6,0,4,0"
                                      Background="Transparent" BorderThickness="0"
                                      Foreground="{DynamicResource TextPrimaryBrush}"
-                                     CaretBrush="{DynamicResource AccentBrush}"
+                                     CaretBrush="{DynamicResource TextPrimaryBrush}"
                                      SelectionBrush="{DynamicResource AccentBrush}"
                                      FontSize="12" VerticalContentAlignment="Center"
                                      TextChanged="TxtSearch_TextChanged"
@@ -216,15 +221,14 @@
                         </Grid>
                     </Border>
 
-                    <!-- 一键优化 -->
+                    <!-- 一键优化：奶白印刷标签按钮（印谱世界的主操作形态） -->
                     <Button x:Name="BtnOptimize" Height="32" Margin="0,0,14,0"
-                            FontSize="12.5" FontWeight="SemiBold" Foreground="White"
-                            BorderThickness="0" Cursor="Hand"
+                            Style="{StaticResource PrintedLabelButton}"
                             Content="{loc:Loc 一键优化|One-click Optimize}" Padding="16,0"
                             Click="BtnOptimize_Click"
                             shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
 
-                    <!-- 优化结果提示（完成后短暂显示，自动隐藏；v5.8.0 改用语义 SuccessBrush 令牌） -->
+                    <!-- 优化结果提示（完成后短暂显示，自动隐藏） -->
                     <TextBlock x:Name="TxtOptResult" FontSize="12" Foreground="{StaticResource SuccessBrush}"
                                VerticalAlignment="Center" Margin="0,0,14,0" MaxWidth="240"
                                TextTrimming="CharacterEllipsis" Visibility="Collapsed"
@@ -255,29 +259,15 @@
             </Grid>
         </Border>
 
-        <!-- ===== 内容区 ===== -->
+        <!-- ===== 内容区：左侧阶梯标签导轨 + 右侧阅读区 ===== -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="216"/>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="208"/>
             </Grid.ColumnDefinitions>
 
-            <!-- ===== 左侧内容区 ===== -->
-            <Grid Grid.Column="0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-
-                <!-- 主内容滚动区（宽松留白） -->
-                <ScrollViewer Grid.Row="1" Margin="30,24,30,24" VerticalScrollBarVisibility="Auto"
-                              x:Name="MainScroll">
-                    <ContentControl x:Name="PageHost" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
-                </ScrollViewer>
-            </Grid>
-
-            <!-- ===== 右侧导航（v5.6.0：导引栏移至右侧，图标徽标 + 文字） ===== -->
-            <Border Grid.Column="1" Style="{StaticResource GlassSidebar}">
+            <!-- ===== 左侧导轨（v5.9.0：阶梯标签导轨，激活项为抽出的奶白阅读叶） ===== -->
+            <Border Grid.Column="0" Style="{StaticResource GlassSidebar}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*"/>
@@ -289,20 +279,28 @@
                     </ScrollViewer>
 
                     <!-- 底部版本信息 -->
-                    <Border Grid.Row="1" Padding="16,10" BorderBrush="{DynamicResource GlassDividerDark}"
+                    <Border Grid.Row="1" Padding="18,10" BorderBrush="{DynamicResource GlassDividerDark}"
                             BorderThickness="0,1,0,0">
                         <TextBlock x:Name="TxtNavFooter" FontSize="11"
-                                   Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
+                                   Foreground="{DynamicResource NavTextBrush}" Opacity="0.62" TextWrapping="Wrap"/>
                     </Border>
                 </Grid>
             </Border>
+
+            <!-- ===== 右侧阅读区（宽松留白） ===== -->
+            <Grid Grid.Column="1">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="30,24,30,24"
+                              x:Name="MainScroll">
+                    <ContentControl x:Name="PageHost" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                </ScrollViewer>
+            </Grid>
         </Grid>
 
-        <!-- ===== 更新提示栏（紧贴标题栏下方，出现时把内容区整体下推） ===== -->
+        <!-- ===== 更新提示栏（琥珀警示条：紧贴标题栏下方，出现时把内容区整体下推） ===== -->
         <Border Name="UpdateBar" Grid.Row="0" Visibility="Collapsed"
                 Panel.ZIndex="10" Margin="0,48,0,0" VerticalAlignment="Top"
-                Background="#FFFDF7" BorderBrush="#F5C76E" BorderThickness="1"
-                CornerRadius="10" Padding="16,10" Effect="{StaticResource PopShadow}">
+                Background="#FFF8E7" BorderBrush="#E2B84E" BorderThickness="1"
+                CornerRadius="6" Padding="16,10" Effect="{StaticResource PopShadow}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -311,34 +309,34 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Width="30" Height="30" CornerRadius="8" Background="#FFF3E0"
+                <Border Grid.Column="0" Width="30" Height="30" CornerRadius="4" Background="#F7E8C8"
                         VerticalAlignment="Center" Margin="0,0,12,0">
                     <Path Data="M15,3 A12,12 0 1,0 15,27 A12,12 0 1,0 15,3 M15,12 V18 M15,21.5 V22.5"
-                          Stroke="#E67E22" StrokeThickness="1.8" Stretch="Uniform" Margin="5"
+                          Stroke="#B8860B" StrokeThickness="1.8" Stretch="Uniform" Margin="5"
                           StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock Name="UpdateTitle" FontSize="13" FontWeight="SemiBold"
-                               Foreground="#8A4B08" TextWrapping="Wrap"/>
-                    <TextBlock Name="UpdateNotes" FontSize="12" Foreground="#A86B14"
+                               Foreground="#6B4A0E" TextWrapping="Wrap"/>
+                    <TextBlock Name="UpdateNotes" FontSize="12" Foreground="#8A6516"
                                TextWrapping="Wrap" Margin="0,2,0,0" MaxWidth="480"/>
                 </StackPanel>
                 <Button Grid.Column="2" Name="BtnDownload" Height="30" Width="80"
                         FontSize="12" FontWeight="SemiBold"
-                        Background="#E67E22" Foreground="White"
+                        Background="#2A2520" Foreground="#FAF7F1"
                         BorderThickness="0" Cursor="Hand"
                         Content="{loc:Loc 下载页面|Download Page}" Margin="16,0,8,0"
                         shell:WindowChrome.IsHitTestVisibleInChrome="True"
                         Click="BtnDownload_Click"/>
                 <Button Grid.Column="3" Name="BtnUpdateNow" Height="30" Width="92"
                         FontSize="12" FontWeight="SemiBold"
-                        Background="#27AE60" Foreground="White"
+                        Background="#1E9E5A" Foreground="White"
                         BorderThickness="0" Cursor="Hand"
                         Content="{loc:Loc 下载并安装|Download &amp; Install}" Margin="0,0,8,0"
                         shell:WindowChrome.IsHitTestVisibleInChrome="True"
                         Click="BtnUpdateNow_Click"/>
                 <Button Grid.Column="4" Name="BtnDismiss" Height="30" Width="60"
-                        FontSize="12" Foreground="#A86B14"
+                        FontSize="12" Foreground="#8A6516"
                         Background="Transparent" BorderThickness="0" Cursor="Hand"
                         Content="{loc:Loc 忽略|Dismiss}"
                         shell:WindowChrome.IsHitTestVisibleInChrome="True"

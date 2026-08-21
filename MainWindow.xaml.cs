@@ -150,14 +150,9 @@ namespace WINHELP
 
         private void ApplyTheme()
         {
-            // 全局背景（共享单例 Brush）只应用于主窗口根网格（RootGrid）。
-            // 内容容器 PageHost 保持透明，避免被页面再次叠加同一张壁纸造成"图片背景二次重叠"。
-            // Acrylic 模式：RootGrid 用浅灰底色，模糊图由 BackdropImage 整窗呈现，
-            // 避免"清晰壁纸 + 半透明玻璃 + 模糊壁纸"三重叠加导致发白发虚（白色默认框感）。
-            RootGrid.Background =
-                ThemeManager.GlassEffect == GlassMode.Acrylic && ThemeManager.HasBackgroundImage
-                ? new SolidColorBrush(Color.FromRgb(0xF0, 0xF2, 0xF5))
-                : ThemeManager.BackgroundBrush;
+            // v5.9.0「印谱 · 隔页标签」：地面 = 当前分区的色板颜色（UpdateGround 决定）。
+            // 内容容器 PageHost 保持透明，避免页面再次叠加背景。
+            UpdateGround();
             PageHost.Background = Brushes.Transparent;
 
             // 同步玻璃模糊背景层（Acrylic 模式可见）
@@ -165,8 +160,35 @@ namespace WINHELP
 
             // 星空主题时显示星点装饰层
             ApplyStarryLayer();
+        }
 
-            ThemeManager.ApplyButtonTheme(BtnOptimize, ThemeManager.AccentColor);
+        /// <summary>
+        /// 分区色板映射（v5.9.0 印谱世界）：每个导航分区一种强调色，
+        /// 用于激活标签（隔页）、印章徽标等强调面——凭颜色知道自己在哪一节。
+        /// </summary>
+        private static Color SectionAccentColor(string key) => key switch
+        {
+            "home" => Color.FromRgb(0x34, 0x55, 0x8B),                       // 司南靛（品牌）
+            "clean" or "startup" or "system" or "net"
+            or "issue" or "rescue" or "driver" => Color.FromRgb(0xB8, 0x5C, 0x2D), // 氧化橙（系统工具）
+            "theme" or "settings" or "companion" => Color.FromRgb(0x5E, 0x4B, 0x8B), // 紫罗兰（设置）
+            _ => Color.FromRgb(0x2F, 0x48, 0x58),                            // 墨青（其余内页）
+        };
+
+        /// <summary>根据壁纸 / 星空状态计算窗口地面画刷（暖纸底或壁纸/星空）。</summary>
+        private void UpdateGround()
+        {
+            if (!ThemeManager.IsStarryActive && !ThemeManager.HasBackgroundImage)
+            {
+                // 印谱世界：无壁纸时地面 = 暖纸底
+                RootGrid.Background = new SolidColorBrush(Color.FromRgb(0xF2, 0xEE, 0xE5));
+                return;
+            }
+            // 壁纸 / 星空：沿用共享背景单例；Acrylic 模式用浅灰底 + 整窗模糊图
+            RootGrid.Background =
+                ThemeManager.GlassEffect == GlassMode.Acrylic && ThemeManager.HasBackgroundImage
+                ? new SolidColorBrush(Color.FromRgb(0xF0, 0xF2, 0xF5))
+                : ThemeManager.BackgroundBrush;
         }
 
         /// <summary>
@@ -343,15 +365,15 @@ namespace WINHELP
                 VerticalAlignment = VerticalAlignment.Center,
             };
             // 徽标底色 / 文字色用 DynamicResource 引用（SetResourceReference）：
-            // 换主题时随共享画刷实时刷新，不会停留在 BuildNav 时的旧强调色。
-            chipText.SetResourceReference(TextBlock.ForegroundProperty, "AccentTextBrush");
+            // 换主题时随共享画刷实时刷新。v5.9.0 印谱世界：徽标 = 暖纸上的小纸片印章。
+            chipText.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimaryBrush");
             var chip = new Border
             {
                 Width = 26, Height = 26,
-                CornerRadius = new CornerRadius(8),
+                CornerRadius = new CornerRadius(4),
                 VerticalAlignment = VerticalAlignment.Center,
             };
-            chip.SetResourceReference(Border.BackgroundProperty, "GlassNavActiveBrush");
+            chip.SetResourceReference(Border.BackgroundProperty, "GlassPillBrush");
             chip.Child = chipText;
             var label = new TextBlock
             {
@@ -395,11 +417,11 @@ namespace WINHELP
                 b.Style = (Style)FindResource("NavItemStyle");
                 b.FontWeight = FontWeights.Normal;
                 NavProps.SetIsActive(b, false);
-                // 徽标回到「淡强调色底 + 强调色文字」（资源引用，换主题自动刷新）
+                // 徽标回到「纸片印章」形态（资源引用，换主题自动刷新）
                 if (_navChips.TryGetValue(b, out var parts))
                 {
-                    parts.chip.SetResourceReference(Border.BackgroundProperty, "GlassNavActiveBrush");
-                    parts.chipText.SetResourceReference(TextBlock.ForegroundProperty, "AccentTextBrush");
+                    parts.chip.SetResourceReference(Border.BackgroundProperty, "GlassPillBrush");
+                    parts.chipText.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimaryBrush");
                 }
             }
             if (active != null)
@@ -407,11 +429,13 @@ namespace WINHELP
                 active.Style = (Style)FindResource("NavItemActiveStyle");
                 active.FontWeight = FontWeights.SemiBold;
                 NavProps.SetIsActive(active, true);
-                // 激活项徽标切换为「实底强调色 + 白字」
+                // 激活标签 = 分区色板隔页：实底强调色 + 奶白文字；徽标翻为白底 + 分区色字
                 if (_navChips.TryGetValue(active, out var parts))
                 {
-                    parts.chip.Background = ThemeManager.AccentBrush;
-                    parts.chipText.Foreground = Brushes.White;
+                    var accent = SectionAccentColor(key);
+                    active.Background = new SolidColorBrush(accent);
+                    parts.chip.Background = Brushes.White;
+                    parts.chipText.Foreground = new SolidColorBrush(accent);
                 }
             }
             ShowPage(key);
@@ -420,6 +444,8 @@ namespace WINHELP
         private void ShowPage(string key)
         {
             _currentKey = key;
+            // v5.9.0：切换分区时地面重新上墨（分区色板）
+            UpdateGround();
             if (_titles.TryGetValue(key, out var t)) TxtPageTitle.Text = UiLanguage.L(t.Zh, t.En);
             MainScroll.ScrollToTop();
             if (!_cache.TryGetValue(key, out var page))
@@ -745,7 +771,8 @@ namespace WINHELP
         }
 
         /// <summary>
-        /// 从 GitHub 直接下载最新 tag 的安装包并安装（下载后强制 SHA-256 校验，失败拒绝安装）。
+        /// 「下载并安装」：v5.9.0 起优先尝试增量更新（清单差量 + SHA-256 校验 + 失败回滚），
+        /// 无匹配差量包 / 校验失败 / 安装目录无写权限时，回退原有完整安装包流程。
         /// </summary>
         private async void BtnUpdateNow_Click(object sender, RoutedEventArgs e)
         {
@@ -754,10 +781,72 @@ namespace WINHELP
             BtnDownload.IsEnabled = false;
             try
             {
+                // ===== 增量路径 =====
+                UpdateNotes.Text = UiLanguage.L(
+                    "正在检查增量更新…", "Checking for incremental update…");
+
+                var assets = await IncrementalUpdateManager.GetRemoteAssetsAsync(UpdateManager.LocalVersion);
+                if (assets?.ManifestUrl != null && assets.PatchUrl != null
+                    && Version.TryParse(assets.Version, out var remoteVer)
+                    && Version.TryParse(UpdateManager.LocalVersion, out var localVer)
+                    && remoteVer > localVer)
+                {
+                    var manifest = await IncrementalUpdateManager.DownloadManifestAsync(assets.ManifestUrl);
+                    if (manifest != null)
+                    {
+                        UpdateNotes.Text = UiLanguage.L(
+                            "正在下载增量补丁…", "Downloading incremental patch…");
+                        var prog = new Progress<(long Read, long Total)>(p =>
+                        {
+                            double pct = p.Total > 0 ? p.Read * 100.0 / p.Total : 0;
+                            UpdateNotes.Text = UiLanguage.L(
+                                string.Format("正在下载增量补丁… {0:F0}%", pct),
+                                string.Format("Downloading patch… {0:F0}%", pct));
+                        });
+
+                        string? stage = await IncrementalUpdateManager.DownloadAndStagePatchAsync(
+                            assets.PatchUrl, manifest, AppContext.BaseDirectory!, prog);
+                        if (stage != null)
+                        {
+                            if (IncrementalUpdateManager.TryApply(stage, out _))
+                            {
+                                var rGo = MessageBox.Show(
+                                    UiLanguage.L(
+                                        "增量更新已就绪并通过完整性校验。\n立即重启并完成更新？",
+                                        "Incremental update is ready and verified.\nRestart now to apply?"),
+                                    UiLanguage.L("增量更新", "Incremental Update"),
+                                    MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes);
+                                if (rGo == MessageBoxResult.Yes)
+                                {
+                                    SettingsManager.SaveNow();
+                                    Application.Current.Shutdown();
+                                    return;
+                                }
+                                // 用户选择稍后重启：下次启动时暂存目录仍有效（脚本等待进程退出）
+                                UpdateNotes.Text = UiLanguage.L(
+                                    "增量更新已暂存，将在下次启动时自动完成。",
+                                    "Update staged; it will apply on next launch.");
+                                return;
+                            }
+                            // 应用失败（如安装目录无写权限）→ 清理暂存，走整包兜底
+                            UpdateNotes.Text = UiLanguage.L(
+                                "当前目录不支持直接写入，改用完整安装包…",
+                                "Install directory is not writable; falling back to full installer…");
+                        }
+                        else
+                        {
+                            UpdateNotes.Text = UiLanguage.L(
+                                "增量补丁校验未通过，改用完整安装包…",
+                                "Patch verification failed; falling back to full installer…");
+                        }
+                    }
+                }
+
+                // ===== 整包兜底（原 v5.2.0 流程） =====
                 UpdateNotes.Text = UiLanguage.L(
                     "正在从 GitHub 获取最新版本…", "Fetching the latest version from GitHub…");
 
-                var prog = new Progress<(long Read, long Total)>(p =>
+                var progFull = new Progress<(long Read, long Total)>(p =>
                 {
                     double pct = p.Total > 0 ? p.Read * 100.0 / p.Total : 0;
                     UpdateNotes.Text = UiLanguage.L(
@@ -765,7 +854,7 @@ namespace WINHELP
                         string.Format("Downloading installer… {0:F0}%", pct));
                 });
 
-                string? path = await UpdateManager.DownloadLatestAsync(prog);
+                string? path = await UpdateManager.DownloadLatestAsync(progFull);
                 if (path == null)
                 {
                     UpdateNotes.Text = UiLanguage.L(

@@ -63,7 +63,7 @@ namespace WINHELP
         private static readonly string ConfigDir  = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WINHELP");
         private static readonly string ConfigPath = Path.Combine(ConfigDir, "theme.json");
 
-        public static Color AccentColor { get; private set; } = Color.FromRgb(0x4A, 0x90, 0xD9);
+        public static Color AccentColor { get; private set; } = Color.FromRgb(0x34, 0x55, 0x8B);
         public static string BackgroundImagePath { get; private set; } = "";
 
         // ===== 星空主题状态 =====
@@ -98,7 +98,6 @@ namespace WINHELP
         /// 无需依赖事件分发 —— 这是修复"换色后只有单一模块生效"的核心机制。
         /// </summary>
         public static SolidColorBrush AccentBrush { get; set; } = new SolidColorBrush(AccentColor);
-
         /// <summary>强调色文字画刷（激活导航文字等，v5.3.0）</summary>
         public static SolidColorBrush AccentTextBrush { get; set; } = new SolidColorBrush(AccentColor);
 
@@ -112,48 +111,55 @@ namespace WINHELP
         // 与 AccentBrush 同样机制：所有引用者持有同一实例，修改 .Color 即全窗实时刷新。
         // 关键：必须用 DynamicResource 引用（XAML 中），Style 模板里硬编码颜色则不生效。
 
-        /// <summary>背景画刷：图片（ImageBrush）或纯色（SolidColorBrush），单例缓存。Opacity 受 BackgroundOpacity 控制。</summary>
-        public static Brush BackgroundBrush { get; private set; } = new SolidColorBrush(Color.FromRgb(0xF0, 0xF2, 0xF5));
+        /// <summary>背景画刷：暖纸底（图片 ImageBrush / 星空渐变 / 暖纸纯色），单例缓存。Opacity 受 BackgroundOpacity 控制。</summary>
+        public static Brush BackgroundBrush { get; private set; } = new SolidColorBrush(Color.FromRgb(0xF2, 0xEE, 0xE5));
 
-        /// <summary>玻璃卡片背景：白色 0.65-0.92 alpha（根据有图/无图自适应）。可写，便于 ApplyGlass 重建新实例。</summary>
-        public static SolidColorBrush GlassCardBrush { get; set; } = new SolidColorBrush(Color.FromArgb(0xA6, 0xFF, 0xFF, 0xFF));
+        /// <summary>玻璃卡片背景：奶白醋酸酯叶（v5.9.0 印谱世界）。可写，便于 ApplyGlass 重建新实例。</summary>
+        public static SolidColorBrush GlassCardBrush { get; set; } = new SolidColorBrush(Color.FromArgb(0xF2, 0xFA, 0xF7, 0xF1));
 
         /// <summary>玻璃面板背景（顶栏、状态栏等大区块）</summary>
-        public static SolidColorBrush GlassPanelBrush { get; set; } = new SolidColorBrush(Color.FromArgb(0x8C, 0xFF, 0xFF, 0xFF));
+        public static SolidColorBrush GlassPanelBrush { get; set; } = new SolidColorBrush(Color.FromArgb(0xE8, 0xFA, 0xF7, 0xF1));
 
-        /// <summary>侧边栏背景</summary>
-        public static SolidColorBrush GlassSidebarBrush { get; set; } = new SolidColorBrush(Color.FromArgb(0x8C, 0xFF, 0xFF, 0xFF));
+        /// <summary>侧边栏背景（透明，让分区色板透出；壁纸模式下为深色薄纱）</summary>
+        public static SolidColorBrush GlassSidebarBrush { get; set; } = new SolidColorBrush(Color.FromArgb(0x00, 0xFF, 0xFF, 0xFF));
 
-        /// <summary>顶栏背景（与 GlassPanel 区分，Acrylic 模式下更透）</summary>
-        public static SolidColorBrush GlassTopBarBrush { get; set; } = new SolidColorBrush(Color.FromArgb(0x8C, 0xFF, 0xFF, 0xFF));
+        /// <summary>顶栏背景（透明浮于色板上）</summary>
+        public static SolidColorBrush GlassTopBarBrush { get; set; } = new SolidColorBrush(Color.FromArgb(0x00, 0xFF, 0xFF, 0xFF));
 
         /// <summary>小药丸背景（状态条、搜索框）</summary>
-        public static SolidColorBrush GlassPillBrush { get; set; } = new SolidColorBrush(Color.FromArgb(0x70, 0xFF, 0xFF, 0xFF));
+        public static SolidColorBrush GlassPillBrush { get; set; } = new SolidColorBrush(Color.FromArgb(0x8C, 0xFF, 0xFF, 0xFF));
 
         /// <summary>搜索框背景</summary>
-        public static SolidColorBrush GlassSearchBrush { get; set; } = new SolidColorBrush(Color.FromArgb(0x70, 0xFF, 0xFF, 0xFF));
+        public static SolidColorBrush GlassSearchBrush { get; set; } = new SolidColorBrush(Color.FromArgb(0x8C, 0xFF, 0xFF, 0xFF));
 
         /// <summary>导航项 hover 背景</summary>
-        public static SolidColorBrush GlassNavHoverBrush { get; set; } = new SolidColorBrush(Color.FromArgb(0x22, 0x4A, 0x90, 0xD9));
+        public static SolidColorBrush GlassNavHoverBrush { get; set; } = new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF));
 
-        /// <summary>导航项激活背景（淡主题色高亮）</summary>
-        public static SolidColorBrush GlassNavActiveBrush { get; set; } = new SolidColorBrush(Color.FromArgb(0x40, 0x4A, 0xD0, 0xF5));
+        /// <summary>导航项激活背景（奶白阅读叶——激活标签即"抽出的那页纸"）</summary>
+        public static SolidColorBrush GlassNavActiveBrush { get; set; } = new SolidColorBrush(Color.FromArgb(0xF2, 0xFA, 0xF7, 0xF1));
 
-        /// <summary>语义文字画刷（O2）：正文主色。星空深色模式下翻为浅色，保证侧边栏可读。</summary>
-        public static SolidColorBrush TextPrimaryBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0x2C, 0x3E, 0x50));
+        /// <summary>语义文字画刷（O2）：正文主色（墨色，绘制在奶白叶上）。</summary>
+        public static SolidColorBrush TextPrimaryBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0x2A, 0x25, 0x20));
 
         /// <summary>语义文字画刷（O2）：次要文字色。</summary>
-        public static SolidColorBrush TextSecondaryBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0x7F, 0x8C, 0x8D));
+        public static SolidColorBrush TextSecondaryBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0x6E, 0x65, 0x5A));
 
         /// <summary>语义文字画刷（O2）：弱文字色（副标题/提示）。</summary>
-        public static SolidColorBrush TextMutedBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0x95, 0xA5, 0xA6));
+        public static SolidColorBrush TextMutedBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0x98, 0x89, 0x7A));
 
         /// <summary>语义图标/强调文字色（O2）。</summary>
-        public static SolidColorBrush IconBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0x5F, 0x6B, 0x7A));
+        public static SolidColorBrush IconBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0x5C, 0x53, 0x48));
 
-        /// <summary>仅用于「直接绘制在深色背景上（非玻璃卡片）」的文字（如首页分组标题、装扮页标题）。
-        /// 星空/极光深色背景下翻为浅色，其余情况为深灰，保证在各自背景上均清晰可读。</summary>
-        public static SolidColorBrush TextOnDarkBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0x2C, 0x3E, 0x50));
+        /// <summary>仅用于「直接绘制在分区色板强调面（激活标签/横幅）」上的文字，恒为奶白。</summary>
+        public static SolidColorBrush TextOnDarkBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0xF7, 0xF3, 0xEA));
+
+        /// <summary>导轨/标题栏等"纸面上的结构文字"：暖纸底上为墨色；壁纸/星空（深色薄纱导轨）下翻为奶白。
+        /// 由 ApplyGlass 按背景状态维护，XAML 经 DynamicResource 引用实时刷新。</summary>
+        public static SolidColorBrush NavTextBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0x2A, 0x25, 0x20));
+
+        /// <summary>页面内页头/分组标题（直接绘制在页面地面上的文字）：
+        /// 暖纸与壁纸下为墨色，星空深色渐变下翻为奶白。</summary>
+        public static SolidColorBrush HeaderTextBrush { get; set; } = new SolidColorBrush(Color.FromRgb(0x2A, 0x25, 0x20));
 
         /// <summary>是否设置了自定义背景壁纸（星空主题视为"有底色"但不算"有图片"）</summary>
         public static bool HasBackgroundImage
@@ -178,7 +184,7 @@ namespace WINHELP
 
         public static readonly ThemePreset[] Presets =
         {
-            new("default",  "默认蓝",   "#4A90D9"),
+            new("default",  "司南靛",   "#34558B"),
             new("green",    "清新绿",   "#27AE60"),
             new("orange",   "暖橙色",   "#E67E22"),
             new("purple",   "暗夜紫",   "#8E44AD"),
@@ -416,12 +422,12 @@ namespace WINHELP
                 }
                 catch
                 {
-                    BackgroundBrush = new SolidColorBrush(Color.FromRgb(0xF0, 0xF2, 0xF5));
+                    BackgroundBrush = new SolidColorBrush(Color.FromRgb(0xF2, 0xEE, 0xE5));
                 }
             }
             else
             {
-                BackgroundBrush = new SolidColorBrush(Color.FromRgb(0xF0, 0xF2, 0xF5));
+                BackgroundBrush = new SolidColorBrush(Color.FromRgb(0xF2, 0xEE, 0xE5));
             }
         }
 
@@ -467,7 +473,7 @@ namespace WINHELP
         public static Brush CreateBackgroundBrush()
         {
             // 兼容旧代码：若单例未初始化过（Load 未调用），先重建
-            if (BackgroundBrush is SolidColorBrush scb && scb.Color == Color.FromRgb(0xF0, 0xF2, 0xF5) &&
+            if (BackgroundBrush is SolidColorBrush scb && scb.Color == Color.FromRgb(0xF2, 0xEE, 0xE5) &&
                 !string.IsNullOrEmpty(BackgroundImagePath) && File.Exists(BackgroundImagePath))
             {
                 RebuildBackgroundBrush();
@@ -509,12 +515,11 @@ namespace WINHELP
         }
 
         /// <summary>
-        /// 根据 GlassEffect / GlassStrength / HasBackgroundImage / IsStarryActive 计算各玻璃画刷的 Color。
-        /// 规则：
-        /// - 星空模式：背景深色，玻璃 alpha 显著提高（卡片 0xCC、面板 0xB4）以保证可读性，前景色全部走浅色。
-        /// - Acrylic 模式：面板 alpha 降到 ~0x28 (15%)，让背后的模糊图透出；卡片 alpha 略高 ~0x44 (27%) 保证可读。
-        /// - Translucent 模式 + 有图：使用 GlassStrength（默认 0.65 = 0xA6）作为卡片 alpha。
-        /// - Translucent 模式 + 无图：alpha 提到 ~0xEB (92%)，保证在浅灰底上有清晰边界。
+        /// 根据 GlassEffect / GlassStrength / HasBackgroundImage / IsStarryActive 计算各画刷的 Color。
+        /// v5.9.0「印谱 · 隔页标签」世界：
+        /// - 卡片/面板 = 奶白醋酸酯叶（近实心，任何地面上可读）；
+        /// - 导轨/顶栏 = 透明（分区色板地面透出）；壁纸模式下改为深色薄纱保证导轨文字对比度；
+        /// - 文字 = 墨色系（叶上）+ 恒定奶白（地面上）。
         /// </summary>
         public static void ApplyGlass()
         {
@@ -522,62 +527,62 @@ namespace WINHELP
             bool isAcrylic = GlassEffect == GlassMode.Acrylic;
             bool isStarry = IsStarryActive;
 
-            // 卡片 alpha（v5.1.0 起整体更实、更干净，减少玻璃叠层杂乱感）
+            // 奶白叶 RGB（暖白纸色）
+            const byte MR = 0xFA, MG = 0xF7, MB = 0xF1;
+
+            // 卡片 alpha：整体近实心（阅读叶必须稳定可读），壁纸模式下按强度略透
             byte cardAlpha;
-            if (isStarry)             cardAlpha = 0xD6;  // 84%（深色底需高 alpha）
-            else if (isAcrylic && hasImg) cardAlpha = 0x50;  // ~31%（有图模糊）
-            else if (!hasImg)        cardAlpha = 0xF2;  // ~95%（近实心白，简洁清晰）
-            else                     cardAlpha = (byte)(Math.Clamp(GlassStrength - 0.10, 0.45, 0.62) * 255); // 有图更透，壁纸清晰可见
+            if (isStarry)             cardAlpha = 0xF2;  // 95%
+            else if (isAcrylic && hasImg) cardAlpha = 0xD0;  // ~82%（透出模糊图一点）
+            else if (!hasImg)         cardAlpha = 0xF2;  // 95%
+            else                      cardAlpha = (byte)(Math.Clamp(GlassStrength + 0.28, 0.80, 0.94) * 255);
 
-            // 面板 alpha（比卡片低一档，层次感）
-            byte panelAlpha;
-            if (isStarry)             panelAlpha = 0xC8;  // 78%
-            else if (isAcrylic && hasImg) panelAlpha = 0x32;  // ~20%
-            else if (!hasImg)        panelAlpha = 0xE4;  // ~89%
-            else                     panelAlpha = (byte)(Math.Clamp(GlassStrength - 0.04, 0.52, 0.68) * 255); // 有图更透
+            // 面板 alpha：比卡片低一档
+            byte panelAlpha = (byte)(cardAlpha - 0x0A);
 
-            // 顶栏：与面板一致
-            byte topbarAlpha = panelAlpha;
+            // 导轨/顶栏：暖纸底上透明（纸面即导轨）；壁纸模式下深色薄纱保证对比度
+            byte railAlpha = hasImg ? (byte)0xB4 : (byte)0x00;
+            Color railColor = hasImg ? Color.FromRgb(0x26, 0x22, 0x1C) : Colors.White;
 
-            // 侧边栏：与面板一致
-            byte sidebarAlpha = panelAlpha;
+            GlassSidebarBrush  = new SolidColorBrush(Color.FromArgb(railAlpha, railColor.R, railColor.G, railColor.B));
+            GlassTopBarBrush   = new SolidColorBrush(Color.FromArgb(railAlpha, railColor.R, railColor.G, railColor.B));
 
-            // 星空/极光模式：背景为深色渐变，但玻璃面板保持浅色（与深色文字形成清晰对比）。
-            // 文字画刷始终使用深色，避免「浅字 + 浅卡」导致无法阅读（原 bug）。
-            // 侧边栏也保持浅色玻璃，导航文字维持深色，保证可读性。
-            GlassSidebarBrush  = new SolidColorBrush(Color.FromArgb(sidebarAlpha, 0xFF, 0xFF, 0xFF));
-            TextPrimaryBrush   = new SolidColorBrush(Color.FromRgb(0x2C, 0x3E, 0x50));
-            TextSecondaryBrush = new SolidColorBrush(Color.FromRgb(0x7F, 0x8C, 0x8D));
-            TextMutedBrush     = new SolidColorBrush(Color.FromRgb(0x95, 0xA5, 0xA6));
-            IconBrush          = new SolidColorBrush(Color.FromRgb(0x5F, 0x6B, 0x7A));
+            // 墨色系文字（绘制在奶白叶上），恒定不变
+            TextPrimaryBrush   = new SolidColorBrush(Color.FromRgb(0x2A, 0x25, 0x20));
+            TextSecondaryBrush = new SolidColorBrush(Color.FromRgb(0x6E, 0x65, 0x5A));
+            TextMutedBrush     = new SolidColorBrush(Color.FromRgb(0x98, 0x89, 0x7A));
+            IconBrush          = new SolidColorBrush(Color.FromRgb(0x5C, 0x53, 0x48));
 
-            // 仅「直接绘制在深色背景上（非卡片）」的文字（如首页分组标题、装扮页标题）
-            // 在星空/极光模式下翻为浅色，其余情况维持深灰，保证在各自背景上均清晰可读。
-            TextOnDarkBrush = isStarry
-                ? new SolidColorBrush(Color.FromRgb(0xD6, 0xDE, 0xEA))
-                : new SolidColorBrush(Color.FromRgb(0x2C, 0x3E, 0x50));
+            // 强调面（激活标签/横幅）上的文字：恒为奶白
+            TextOnDarkBrush = new SolidColorBrush(Color.FromRgb(0xF7, 0xF3, 0xEA));
 
-            // 小药丸 alpha（最透）
+            // 纸面结构文字：暖纸上为墨色；壁纸/星空下导轨是深色薄纱 → 翻为奶白
+            NavTextBrush = (hasImg || isStarry)
+                ? new SolidColorBrush(Color.FromRgb(0xF7, 0xF3, 0xEA))
+                : new SolidColorBrush(Color.FromRgb(0x2A, 0x25, 0x20));
+
+            // 页面内页头/分组标题：星空下翻奶白，其余（暖纸/壁纸）维持墨色
+            HeaderTextBrush = isStarry
+                ? new SolidColorBrush(Color.FromRgb(0xF7, 0xF3, 0xEA))
+                : new SolidColorBrush(Color.FromRgb(0x2A, 0x25, 0x20));
+
+            // 小药丸 alpha（搜索框、状态条：色板上的半透明白）
             byte pillAlpha;
-            if (isStarry)             pillAlpha = 0x9E;  // 62%
-            else if (isAcrylic && hasImg) pillAlpha = 0x26;  // ~15%
-            else if (!hasImg)        pillAlpha = 0xCE;  // ~81%
-            else                     pillAlpha = (byte)(Math.Clamp(GlassStrength - 0.16, 0.34, 0.50) * 255); // 有图更透
+            if (isStarry)             pillAlpha = 0x9E;
+            else if (isAcrylic && hasImg) pillAlpha = 0x40;
+            else if (!hasImg)         pillAlpha = 0x8C;
+            else                      pillAlpha = (byte)(Math.Clamp(GlassStrength - 0.06, 0.40, 0.60) * 255);
 
-            // 搜索框：同 pill
             byte searchAlpha = pillAlpha;
 
-            // 每次重建画刷实例：SolidColorBrush 一旦加入 Application.Resources 会被 WPF 冻结，
-            // 冻结后无法再修改 .Color（会抛 InvalidOperationException，导致整个程序启动崩溃）。
-            // 重建新实例并重新注册到 Resources，XAML 通过 DynamicResource 引用即可自动重新解析，实现实时刷新。
-            GlassCardBrush    = new SolidColorBrush(Color.FromArgb(cardAlpha,    0xFF, 0xFF, 0xFF));
-            GlassPanelBrush   = new SolidColorBrush(Color.FromArgb(panelAlpha,   0xFF, 0xFF, 0xFF));
-            GlassSidebarBrush = new SolidColorBrush(Color.FromArgb(sidebarAlpha, 0xFF, 0xFF, 0xFF));
-            GlassTopBarBrush  = new SolidColorBrush(Color.FromArgb(topbarAlpha,  0xFF, 0xFF, 0xFF));
-            GlassPillBrush    = new SolidColorBrush(Color.FromArgb(pillAlpha,    0xFF, 0xFF, 0xFF));
-            GlassSearchBrush  = new SolidColorBrush(Color.FromArgb(searchAlpha,  0xFF, 0xFF, 0xFF));
-            GlassNavHoverBrush  = new SolidColorBrush(Color.FromArgb(0x1C, AccentColor.R, AccentColor.G, AccentColor.B));
-            GlassNavActiveBrush = new SolidColorBrush(Color.FromArgb(0x2E, AccentColor.R, AccentColor.G, AccentColor.B));
+            // 每次重建画刷实例：加入 Application.Resources 后会被冻结，
+            // 重建新实例并重新注册，XAML 通过 DynamicResource 引用即可自动重新解析。
+            GlassCardBrush    = new SolidColorBrush(Color.FromArgb(cardAlpha,   MR, MG, MB));
+            GlassPanelBrush   = new SolidColorBrush(Color.FromArgb(panelAlpha,  MR, MG, MB));
+            GlassPillBrush    = new SolidColorBrush(Color.FromArgb(pillAlpha,   0xFF, 0xFF, 0xFF));
+            GlassSearchBrush  = new SolidColorBrush(Color.FromArgb(searchAlpha, 0xFF, 0xFF, 0xFF));
+            GlassNavHoverBrush  = new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF));
+            GlassNavActiveBrush = new SolidColorBrush(Color.FromArgb(cardAlpha,  MR, MG, MB));
 
             // v5.3.0：强调色相关（品牌徽标 / 激活导航文字 / 指示条 / 焦点色）
             AccentBrush     = new SolidColorBrush(AccentColor);
@@ -604,6 +609,8 @@ namespace WINHELP
                 res["TextMutedBrush"]     = TextMutedBrush;
                 res["IconBrush"]          = IconBrush;
                 res["TextOnDarkBrush"]    = TextOnDarkBrush;
+                res["NavTextBrush"]       = NavTextBrush;
+                res["HeaderTextBrush"]    = HeaderTextBrush;
             }
 
             // 通知玻璃变更

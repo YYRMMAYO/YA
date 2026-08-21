@@ -37,9 +37,9 @@
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
                 <StackPanel VerticalAlignment="Center" Margin="14,0,0,0">
-                    <TextBlock Text="{loc:Loc 驱动管理|Driver Management}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextOnDarkBrush}"/>
+                    <TextBlock Text="{loc:Loc 驱动管理|Driver Management}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource HeaderTextBrush}"/>
                     <TextBlock Text="{loc:Loc 检查驱动是否正常 · 查看关键设备版本 · 备份与更新|Check driver health,key device versions,backup &amp; update}"
-                               FontSize="12" Foreground="{DynamicResource TextOnDarkBrush}" Margin="0,3,0,0"/>
+                               FontSize="12" Foreground="{DynamicResource HeaderTextBrush}" Margin="0,3,0,0"/>
                 </StackPanel>
             </StackPanel>
 
