@@ -3,7 +3,7 @@
 ; 编译命令: ISCC.exe /DAppVersion=x.y.z WINHELP_Installer.iss
 
 #ifndef AppVersion
-#define AppVersion "6.0.0"
+#define AppVersion "6.0.1"
 #endif
 #define MyAppName "司南工具箱"
 #define MyAppVersion AppVersion
@@ -133,3 +133,4 @@ begin
   Exec(ExpandConstant('{cmd}'), '/c taskkill /F /IM {#MyAppExeName}', '', SW_HIDE, ewNoWait, ResultCode);
   Result := True;
 end;
+

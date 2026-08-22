@@ -81,6 +81,8 @@ public static class ClickAnim
         if (sender is not UIElement el) return;
         // 捕获鼠标：即使按住后拖出元素范围，抬起事件仍会送达本元素，
         // 保证回弹动画必然执行（否则会永久停留在按压缩放态）。
+        // 注意：必须在「抬起」时延迟释放（见 OnPreviewUp）——若在预览阶段立即释放，
+        // ButtonBase 会因捕获丢失而取消按压态，导致 Click 永远不触发（v6.0.0 回归修复）。
         if (!el.IsMouseCaptured) el.CaptureMouse();
         AnimateTo(el, GetPressScale(el), 0.09, EaseOut);
     }
@@ -88,8 +90,12 @@ public static class ClickAnim
     private static void OnPreviewUp(object sender, MouseButtonEventArgs e)
     {
         if (sender is not UIElement el) return;
-        if (el.IsMouseCaptured) el.ReleaseMouseCapture();
         AnimateTo(el, el.IsMouseOver ? GetHoverScale(el) : 1.0, 0.28, BackPop);
+        // 延迟到本轮输入事件处理完（ButtonBase 的抬起处理已跑完、Click 已触发）再释放捕获。
+        el.Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (el.IsMouseCaptured) el.ReleaseMouseCapture();
+        }), System.Windows.Threading.DispatcherPriority.Input);
     }
 
     /// <summary>捕获被抢走（如弹出对话框 / 系统菜单）时立即回弹，不留按压态。</summary>

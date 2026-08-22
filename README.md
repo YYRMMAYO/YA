@@ -2,10 +2,18 @@
 先前公示：本软件使用AI技术进行开发，人工进行维护
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Platform](https://img.shields.io/badge/platform-Windows%20x64-lightgrey.svg)
-![Version](https://img.shields.io/badge/version-6.0.0-brightgreen.svg)
+![Version](https://img.shields.io/badge/version-6.0.1-brightgreen.svg)
 
 > 一款完全免费、非盈利的 Windows 电脑辅助工具，专注于系统检测、清理优化、网络诊断与故障排查。
 > 本地运行、操作安全，绝不自动删除你的个人文件。
+
+---
+
+## v6.0.1 更新内容
+
+- **修复全局按钮点击无响应**：v5.9.1 引入的点击动画在预览抬起阶段提前释放鼠标捕获，
+  导致 WPF ButtonBase 取消按压态、Click 事件不再触发；现改为在本轮输入处理完成后再释放捕获
+- v6.0.0 的全部更新一并包含
 
 ---
 
@@ -60,7 +68,7 @@
 ## 快速开始
 
 ### 方式一：直接下载运行
-从 [Releases](../../releases) 下载 `SinanToolbox_Setup_v6.0.0.exe`（安装包）或 `司南工具箱.exe`（绿色版），在 Windows 10/11 x64 上双击即可运行。
+从 [Releases](../../releases) 下载 `SinanToolbox_Setup_v6.0.1.exe`（安装包）或 `司南工具箱.exe`（绿色版），在 Windows 10/11 x64 上双击即可运行。
 
 ### 方式二：从源码构建
 ```bash
@@ -81,7 +89,7 @@ bin/Release/net10.0-windows/win-x64/publish/司南工具箱.exe
 ```bash
 "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "F:/new/WINHELP/1.9.0pre01.iss"
 ```
-产物：`dist/SinanToolbox_Setup_v6.0.0.exe`（GitHub Release 资产名会剥离中文字符，安装包统一用英文命名）
+产物：`dist/SinanToolbox_Setup_v6.0.1.exe`（GitHub Release 资产名会剥离中文字符，安装包统一用英文命名）
 
 ## 隐私与安全
 

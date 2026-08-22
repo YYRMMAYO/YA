@@ -2,7 +2,20 @@
 
 > 用途：本文件是项目的**总索引**。当你在 VS 里"只看到部分代码、找不到某个模块"时，先查这里。
 > 维护约定：新增/合并模块后，请同步更新本文件与 `ModuleRegistry.cs`（模块元数据单一来源），`MainWindow.InitPages()` 会自动遍历注册。
-> 版本：随主程序 6.0.0。命名空间统一为 `WINHELP`；程序集名/EXE 名为「司南工具箱」（AppData 数据目录仍为 `WINHELP`）。
+> 版本：随主程序 6.0.1。命名空间统一为 `WINHELP`；程序集名/EXE 名为「司南工具箱」（AppData 数据目录仍为 `WINHELP`）。
+
+## v6.0.1 修复全局按钮点击无响应（2026-08-22）
+
+- **根因**：v5.9.1 给 `ClickAnim` 加的「按下即捕获鼠标」在**预览抬起阶段**立即
+  `ReleaseMouseCapture()`——ButtonBase 检测到捕获丢失会先取消按压态（IsPressed=false），
+  待冒泡的 MouseLeftButtonUp 到达时按压态已不存在，Click 事件永远不触发，
+  表现为全应用所有按钮点了没反应（首页卡片走 MouseUp 自定义导航不受影响，故仍可跳页）。
+- **修复**：`ClickAnim.OnPreviewUp` 不再同步释放捕获，改为
+  `Dispatcher.BeginInvoke(DispatcherPriority.Input)` 延迟到本轮输入处理完成
+  （ButtonBase 已触发 Click 并复位 IsPressed）后再释放；拖出元素松开仍能回弹。
+- 验证：全局鼠标诊断钩子确认 Click 恢复触发；真实点击侧栏「个性装扮」「主界面」均正常跳页；
+  导航冒烟遍历全部模块页无异常。
+- 版本同步：6.0.1（csproj / iss / README / MODULES.md）。
 
 ## v6.0.0 模块精简 + 新增 WiFi 密码查看（2026-08-22）
 
