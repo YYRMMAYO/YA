@@ -135,7 +135,8 @@ if (-not $SkipInstaller) {
     if (Test-Path $Issc) {
         & $Issc /DAppVersion=$Version (Join-Path $RepoRoot "WINHELP_Installer.iss") | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
-        $InstallerPath = Get-ChildItem (Join-Path $RepoRoot "_install") -Filter "*.exe" -Recurse |
+        # WINHELP_Installer.iss 的 OutputDir 为 dist/，从那里取最新安装包
+        $InstallerPath = Get-ChildItem $DistDir -Filter "司南工具箱_Setup_v$Version.exe" |
             Sort-Object LastWriteTime -Descending | Select-Object -First 1
         if ($InstallerPath) { $InstallerPath = $InstallerPath.FullName }
     } else {
