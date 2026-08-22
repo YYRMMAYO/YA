@@ -52,7 +52,7 @@
 ## 快速开始
 
 ### 方式一：直接下载运行
-从 [Releases](../../releases) 下载 `司南工具箱_Setup_v5.9.1.exe`（安装包）或 `司南工具箱.exe`（绿色版），在 Windows 10/11 x64 上双击即可运行。
+从 [Releases](../../releases) 下载 `SinanToolbox_Setup_v5.9.1.exe`（安装包）或 `司南工具箱.exe`（绿色版），在 Windows 10/11 x64 上双击即可运行。
 
 ### 方式二：从源码构建
 ```bash
@@ -73,7 +73,7 @@ bin/Release/net10.0-windows/win-x64/publish/司南工具箱.exe
 ```bash
 "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "F:/new/WINHELP/1.9.0pre01.iss"
 ```
-产物：`dist/BAND/司南工具箱_Setup_v5.9.1.exe`
+产物：`dist/SinanToolbox_Setup_v5.9.1.exe`（GitHub Release 资产名会剥离中文字符，安装包统一用英文命名）
 
 ## 隐私与安全
 

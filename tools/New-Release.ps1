@@ -135,8 +135,9 @@ if (-not $SkipInstaller) {
     if (Test-Path $Issc) {
         & $Issc /DAppVersion=$Version (Join-Path $RepoRoot "WINHELP_Installer.iss") | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
-        # WINHELP_Installer.iss 的 OutputDir 为 dist/，从那里取最新安装包
-        $InstallerPath = Get-ChildItem $DistDir -Filter "司南工具箱_Setup_v$Version.exe" |
+        # iss 的 OutputDir 为 dist/，产物名 SinanToolbox_Setup_v{版本}.exe（纯 ASCII，
+        # GitHub Release 资产名会剥离 CJK 字符，故安装包/压缩包一律用英文命名）
+        $InstallerPath = Get-ChildItem $DistDir -Filter "SinanToolbox_Setup_v$Version.exe" |
             Sort-Object LastWriteTime -Descending | Select-Object -First 1
         if ($InstallerPath) { $InstallerPath = $InstallerPath.FullName }
     } else {
