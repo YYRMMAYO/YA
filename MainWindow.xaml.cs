@@ -61,8 +61,6 @@ namespace WINHELP
         // 导航项内的「首字徽标」引用（激活时切换为实底强调色）：button → (徽标底, 徽标文字, 标题文字)
         private readonly Dictionary<Button, (Border chip, TextBlock chipText, TextBlock label)> _navChips = new();
         private Button NavHome = null!;
-        /// <summary>陪伴运行导航按钮（App.xaml.cs 需要设置 ToolTip 显示热键）</summary>
-        public Button NavCompanion { get; private set; } = null!;
 
         /// <summary>
         /// 侧栏导航结构：分组标题（空串表示无分组标题）+ 模块 key 列表。
@@ -72,7 +70,7 @@ namespace WINHELP
         {
             ("", "", new[] { "home" }),
             ("系统工具", "System Tools", new[] { "clean", "startup", "system", "net", "issue", "rescue", "driver" }),
-            ("设置", "Settings", new[] { "theme", "settings", "companion" }),
+            ("设置", "Settings", new[] { "theme", "settings" }),
         };
 
         // 关怀模式缩放基准窗口尺寸（随缩放倍率等比放大）
@@ -171,7 +169,7 @@ namespace WINHELP
             "home" => Color.FromRgb(0x34, 0x55, 0x8B),                       // 司南靛（品牌）
             "clean" or "startup" or "system" or "net"
             or "issue" or "rescue" or "driver" => Color.FromRgb(0xB8, 0x5C, 0x2D), // 氧化橙（系统工具）
-            "theme" or "settings" or "companion" => Color.FromRgb(0x5E, 0x4B, 0x8B), // 紫罗兰（设置）
+            "theme" or "settings" => Color.FromRgb(0x5E, 0x4B, 0x8B), // 紫罗兰（设置）
             _ => Color.FromRgb(0x2F, 0x48, 0x58),                            // 墨青（其余内页）
         };
 
@@ -348,7 +346,6 @@ namespace WINHELP
                     _navButtons.Add(b);
                     NavPanel.Children.Add(b);
                     if (k == "home") NavHome = b;
-                    if (k == "companion") NavCompanion = b;
                 }
             }
         }
@@ -899,15 +896,9 @@ namespace WINHELP
             UpdateBar.Visibility = Visibility.Collapsed;
         }
 
-        // F11：切换陪伴运行；Ctrl+K：全局命令面板
+        // Ctrl+K：全局命令面板
         protected override void OnKeyDown(KeyEventArgs e)
         {
-            if (e.Key == Key.F11)
-            {
-                CompanionManager.Toggle();
-                e.Handled = true;
-                return;
-            }
             if ((Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control && e.Key == Key.K)
             {
                 OpenCommandPalette();
@@ -947,13 +938,6 @@ namespace WINHELP
                 TitleZh = "一键优化", TitleEn = "One-Click Optimize",
                 SubZh = "清理临时文件并清空回收站", SubEn = "Clean temp & empty recycle bin",
                 Execute = () => BtnOptimize_Click(BtnOptimize, new RoutedEventArgs()),
-            });
-            list.Add(new CommandItem
-            {
-                Key = "act:companion", Icon = "伴", Group = actG,
-                TitleZh = "切换陪伴运行", TitleEn = "Toggle Companion",
-                SubZh = "显示 / 隐藏陪伴小窗", SubEn = "Show / hide companion window",
-                Execute = () => CompanionManager.Toggle(),
             });
             list.Add(new CommandItem
             {

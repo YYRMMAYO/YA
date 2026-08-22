@@ -103,20 +103,13 @@ namespace WINHELP
             // 2. 加载应用设置
             SettingsManager.Load();
 
-            // 2.05 加载插件清单（New B：轻量扩展机制，无插件时静默跳过）
-            PluginLoader.Load();
-
-            // 2.1 加载陪伴运行（小窗模式）设置
-            CompanionSettingsManager.Load();
-
-            // 2.2 加载 Agent 助手（自定义 API）设置
+            // 2.1 加载 Agent 助手（自定义 API）设置
             AgentSettingsManager.Load();
 
             // 3. 应用开机自动启动（同步注册表与设置）
             SettingsManager.SetAutoStart(SettingsManager.Current.AutoStart);
 
-            // 4. 从 SiteFinderPage "软件版本"文字模块初始化版本号（版本检测的检测路径）
-            //    实际解析（构造隐藏的 SiteFinderPage 实例）开销较大，推迟到首帧渲染后执行。
+            // 4. 版本号直接取程序集版本（UpdateManager.LocalVersion），无需额外解析。
 
             // 5. 创建系统托盘图标（v4.9.1：推迟到主窗口首帧渲染后执行 ——
             //    Icon.ExtractAssociatedIcon 需从 193MB 单文件 exe 提取图标，排在 Show 前会拖慢主窗口出现；
@@ -150,15 +143,8 @@ namespace WINHELP
                     // 5. 创建系统托盘图标（推迟到主窗口首帧后，见上文注释）
                     SetupTrayIcon();
 
-                    // 4. 解析软件版本号
-                    SiteFinderPage.EnsureVersionInitialized();
-
                     // 4.1 记录/补齐版本历史
                     UpgradeTracker.Initialize();
-
-                    // 6.1 注册全局热键 Ctrl+Alt+C，可从托盘一键切换陪伴运行小窗
-                    var helper = new System.Windows.Interop.WindowInteropHelper(_mainWindow);
-                    CompanionManager.RegisterGlobalHotkey(helper.Handle);
 
                     // 6.3 启动定时自动优化计划（N5）：按 SettingsManager 中的计划设置，
                     //     在运行期每分钟检查一次并在命中时间时执行一键优化。
@@ -167,38 +153,6 @@ namespace WINHELP
                     // 7. 如果开启了自动检查更新，启动后自动检测
                     if (SettingsManager.Current.AutoCheckUpdate)
                         _ = UpdateManager.CheckAsync();
-
-                    // 8. 用实际注册成功的全局热键更新主窗口导航提示
-                    var hk = CompanionManager.HotkeyLabel;
-                    if (!string.IsNullOrEmpty(hk) && _mainWindow != null)
-                        _mainWindow.NavCompanion.ToolTip = $"陪伴运行小窗（{hk} 或 F11）";
-
-                    // 9. 冒烟测试钩子：WINHELP_HOTKEY_DEBUG=1 → 写入热键注册 marker 文件
-                    if (Environment.GetEnvironmentVariable("WINHELP_HOTKEY_DEBUG") == "1")
-                    {
-                        try
-                        {
-                            var marker = Path.Combine(Path.GetTempPath(), "winhelp_hotkey_debug.txt");
-                            File.WriteAllText(marker, CompanionManager.HotkeyLabel ?? "registered");
-                        }
-                        catch { }
-                    }
-
-                    // 10. 冒烟测试钩子：WINHELP_COMPANION_AUTO=enter-exit → 自动进入陪伴模式数秒后退出
-                    if (Environment.GetEnvironmentVariable("WINHELP_COMPANION_AUTO") == "enter-exit")
-                    {
-                        Dispatcher.BeginInvoke(DispatcherPriority.Background, async () =>
-                        {
-                            try
-                            {
-                                await Task.Delay(800);
-                                CompanionManager.Enter();
-                                await Task.Delay(4500);
-                                CompanionManager.Exit();
-                            }
-                            catch { }
-                        });
-                    }
 
                 }
                 catch (Exception ex)
@@ -399,10 +353,7 @@ namespace WINHELP
             // 双击托盘图标恢复窗口
             _notifyIcon.DoubleClick += (s, e) =>
             {
-                if (CompanionManager.IsInCompanionMode)
-                    CompanionManager.Exit();        // 陪伴模式下双击托盘 → 返回正常程序
-                else
-                    _mainWindow?.RestoreFromTray();
+                _mainWindow?.RestoreFromTray();
             };
 
             // 右键菜单
@@ -411,16 +362,9 @@ namespace WINHELP
             var showItem = new ToolStripMenuItem("显示主窗口");
             showItem.Click += (s, e) =>
             {
-                if (CompanionManager.IsInCompanionMode)
-                    CompanionManager.Exit();
-                else
-                    _mainWindow?.RestoreFromTray();
+                _mainWindow?.RestoreFromTray();
             };
             contextMenu.Items.Add(showItem);
-
-            var companionItem = new ToolStripMenuItem("陪伴运行（小窗）");
-            companionItem.Click += (s, e) => CompanionManager.Toggle();
-            contextMenu.Items.Add(companionItem);
 
             contextMenu.Items.Add(new ToolStripSeparator());
 
@@ -461,8 +405,6 @@ namespace WINHELP
             catch { /* 释放失败无碍，进程退出时系统会自动回收 */ }
             _singleInstanceMutex = null;
 
-            // 注销全局热键
-            CompanionManager.UnregisterGlobalHotkey();
             _notifyIcon?.Dispose();
             _notifyIcon = null;
             base.OnExit(e);

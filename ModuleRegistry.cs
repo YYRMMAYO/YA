@@ -74,12 +74,14 @@ namespace WINHELP
     /// 全部功能模块注册表（C# 实例数据）。
     /// <para>新增 / 调整模块只需编辑此文件：补充一条 ModuleDefinition，
     /// 并在 CreatePage 的 switch 中加上对应页面实例化分支即可。</para>
-    /// <para>v5.3.0：已删除冗余模块 wizard（故障向导，并入 issue 问题解决）与
-    /// novice（新手导览，内容并入 help 电脑帮助）；tutorial 仅作内部跳转入口（不出现在首页）。</para>
-    /// <para>v5.9.1：删除与「新手修电脑」定位无关的模块——snapshot 截图标注、
-    /// recorder 录音录像、notes 便签页（NotesStore 保留供陪伴小窗使用）、
-    /// report 月度报告、setup 装机助手（与 tool WIN 助手重复）。</para>
-    /// </summary>
+        /// <para>v5.3.0：已删除冗余模块 wizard（故障向导，并入 issue 问题解决）与
+        /// novice（新手导览，内容并入 help 电脑帮助）；tutorial 仅作内部跳转入口（不出现在首页）。</para>
+        /// <para>v5.9.1：删除与「新手修电脑」定位无关的模块——snapshot 截图标注、
+        /// recorder 录音录像、notes 便签页、report 月度报告、setup 装机助手。</para>
+        /// <para>v6.0.0：删除 companion 陪伴运行（与修电脑定位无关，连带 NotesStore/
+        /// GlobalHotkeyCapture）与 site 网站与官网（与 tool WIN 助手重复）；删除死代码
+        /// PluginManifest；新增 wifi WiFi 密码查看模块（netsh 只读查询，安全无写入）。</para>
+        /// </summary>
     public static class ModuleRegistry
     {
         public static readonly IReadOnlyList<ModuleDefinition> All = new ModuleDefinition[]
@@ -99,10 +101,10 @@ namespace WINHELP
             new("duplicate", "重复文件",  "Duplicate Files",       homeGroup: "tools", subtitleZh: "查找并清理重复大文件（入回收站）", subtitleEn: "Find & remove duplicate files (to recycle bin)"),
             new("tweak",    "个性化调校", "Windows Tweaks",        homeGroup: "tools", subtitleZh: "任务栏 · 右键菜单 · Hosts",   subtitleEn: "Taskbar / context menu / hosts"),
             new("checkup",  "一键体检",   "PC Checkup",            homeGroup: "tools", subtitleZh: "生成可导出体检报告",          subtitleEn: "Generate exportable health report"),
+            new("wifi",     "WiFi 密码",  "Wi-Fi Passwords",       homeGroup: "tools", subtitleZh: "查看本机已保存的 WiFi 密码",  subtitleEn: "View saved Wi-Fi passwords"),
 
             // ===== 助手与信息（首页常规卡片） =====
             new("agent",    "Agent 助手", "Agent Assistant",       homeGroup: "assist", subtitleZh: "接入 API 获取 AI 帮助",       subtitleEn: "Connect API for AI help"),
-            new("site",     "网站与官网", "Sites & Official",      homeGroup: "assist", subtitleZh: "常用网站 + 软件官网",         subtitleEn: "Common sites & official links"),
             new("tool",     "WIN 助手",   "WIN Helper",            homeGroup: "assist", subtitleZh: "实用软件官方下载",            subtitleEn: "Official downloads"),
             new("help",     "电脑帮助",   "PC Help",               homeGroup: "assist", subtitleZh: "系统工具与使用技巧",          subtitleEn: "Tools & tips"),
             new("bug",      "BUG 反馈",   "Bug Report",            homeGroup: "assist", subtitleZh: "问题反馈与建议提交",          subtitleEn: "Report issues & suggestions"),
@@ -111,7 +113,6 @@ namespace WINHELP
             new("home",      "主界面",     "Home"),
             new("settings",  "软件设置",   "Settings"),
             new("theme",     "个性装扮",   "Appearance"),
-            new("companion", "陪伴运行",   "Companion"),
             // tutorial：内部跳转入口（Agent 助手页「密钥教程」按钮），不显示在首页与侧栏
             new("tutorial",  "AI 密钥教程", "AI Key Tutorial"),
         };
@@ -147,16 +148,15 @@ namespace WINHELP
                 case "duplicate": return new DuplicateFilePage();
                 case "tweak":    return new TweakPage();
                 case "checkup":  return new CheckupPage();
+                case "wifi":     return new WifiPage();
                 // —— 助手与信息 ——
-                case "site":     return new SiteFinderPage();
                 case "tool":     return new WinHelperPage();
                 case "help":     return new PcHelpPage();
                 case "agent":    return new AgentAssistantPage { OnCloseRequest = host.CloseToHome, OnOpenTutorial = host.OpenTutorial };
                 case "bug":      return new BugReportPage();
-                // —— 设置 / 装扮 / 陪伴 / 教程 / 首页 ——
+                // —— 设置 / 装扮 / 教程 / 首页 ——
                 case "settings":   return new SettingsPage { OnCloseRequest = host.CloseToHome };
                 case "theme":      return new AppearancePage { OnCloseRequest = host.CloseToHome };
-                case "companion":  return new CompanionPage();
                 case "tutorial":   return new WindowTutorial { OnCloseRequest = host.CloseToHome, OnOpenAgent = host.OpenAgent };
                 case "home":
                     return new HomePage { OnNavigate = host.Navigate, OnOptimize = host.Optimize };

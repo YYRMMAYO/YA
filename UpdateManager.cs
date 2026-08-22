@@ -63,9 +63,8 @@ namespace WINHELP
         }
 
         /// <summary>
-        /// 版本覆盖值 — 由 SiteFinderPage 的"软件版本"文字模块解析后设置。
-        /// 设置后 LocalVersion 将返回此值，而非程序集版本。
-        /// 这是版本检测的检测路径：SiteFinderPage → 软件更新 → 软件版本文字模块。
+        /// 版本覆盖值（保留扩展点）：设置后 LocalVersion 将返回此值，而非程序集版本。
+        /// 默认为空 → 直接使用程序集版本。
         /// </summary>
         public static string? VersionOverride { get; set; }
 
@@ -74,10 +73,6 @@ namespace WINHELP
         {
             get
             {
-                // 优先使用从 SiteFinderPage 软件版本文字模块解析的版本号
-                if (!string.IsNullOrWhiteSpace(VersionOverride))
-                    return VersionOverride;
-
                 var ver = Assembly.GetExecutingAssembly().GetName().Version;
                 if (ver == null) return "1.0.0";
                 // 去掉末尾的 .0（如 1.3.1.0 → 1.3.1）

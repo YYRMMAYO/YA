@@ -2,10 +2,18 @@
 先前公示：本软件使用AI技术进行开发，人工进行维护
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Platform](https://img.shields.io/badge/platform-Windows%20x64-lightgrey.svg)
-![Version](https://img.shields.io/badge/version-5.9.0-brightgreen.svg)
+![Version](https://img.shields.io/badge/version-6.0.0-brightgreen.svg)
 
 > 一款完全免费、非盈利的 Windows 电脑辅助工具，专注于系统检测、清理优化、网络诊断与故障排查。
 > 本地运行、操作安全，绝不自动删除你的个人文件。
+
+---
+
+## v6.0.0 更新内容
+
+- **新增「WiFi 密码」模块**：一键列出本机已保存的无线网，查看 / 复制明文密码（netsh 只读查询，不修改任何设置；显示前双重确认）
+- **模块精简**：移除「陪伴运行」小窗与「网站与官网」页（与 WIN 助手功能重复），聚焦新手修电脑核心场景
+- 清理死代码（插件清单机制等），版本号进入 6.x
 
 ---
 
@@ -33,9 +41,9 @@
 | --- | --- |
 | 设备与健康 | 设备检测与硬件信息（CPU / 显卡 / 内存 / 主板 / 系统）、一键优化、健康度检测 |
 | 系统维护 | 系统清理（仅清理临时文件）、启动项管理（禁用即可逆，不删除）、**驱动管理**（健康检测 / 版本查看 / 备份入口 / 官网直达） |
-| 网络与排障 | 网络诊断（连通性 / 网卡 / DNS）、问题解决知识库（常见故障一键修复） |
+| 网络与排障 | 网络诊断（连通性 / 网卡 / DNS）、**WiFi 密码查看**（找回已保存的无线网密码）、问题解决知识库（常见故障一键修复） |
 | 效率工具 | 重复文件查找（SHA-256 校验 + 回收站可恢复）、文件粉碎、卸载残留清理、个性化调校、一键体检 |
-| 智能与帮助 | AI 智能助手（调用系统工具前需确认）、电脑帮助、网站与官网、BUG 反馈、陪伴运行 |
+| 智能与帮助 | AI 智能助手（调用系统工具前需确认）、电脑帮助、WIN 助手（软件官网直通车）、BUG 反馈 |
 | 个性化 | 多套主题（默认 / 绿 / 橙 / 紫 / 粉 / 青 / 星空 / 极光）、背景壁纸、点击动画、**关怀模式界面缩放** |
 
 设计取向：极简、分区清晰、层级明确、操作安全、无花哨干扰元素。
@@ -52,7 +60,7 @@
 ## 快速开始
 
 ### 方式一：直接下载运行
-从 [Releases](../../releases) 下载 `SinanToolbox_Setup_v5.9.1.exe`（安装包）或 `司南工具箱.exe`（绿色版），在 Windows 10/11 x64 上双击即可运行。
+从 [Releases](../../releases) 下载 `SinanToolbox_Setup_v6.0.0.exe`（安装包）或 `司南工具箱.exe`（绿色版），在 Windows 10/11 x64 上双击即可运行。
 
 ### 方式二：从源码构建
 ```bash
@@ -73,7 +81,7 @@ bin/Release/net10.0-windows/win-x64/publish/司南工具箱.exe
 ```bash
 "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "F:/new/WINHELP/1.9.0pre01.iss"
 ```
-产物：`dist/SinanToolbox_Setup_v5.9.1.exe`（GitHub Release 资产名会剥离中文字符，安装包统一用英文命名）
+产物：`dist/SinanToolbox_Setup_v6.0.0.exe`（GitHub Release 资产名会剥离中文字符，安装包统一用英文命名）
 
 ## 隐私与安全
 
@@ -90,7 +98,7 @@ WINHELP/
 ├─ WINHELP.csproj          # 主工程（net10.0-windows, 自包含文件夹发布）
 ├─ MainWindow.xaml(.cs)    # 主窗口：数据驱动侧栏导航 + 内容区
 ├─ ModuleRegistry.cs       # 模块元数据单一来源（key/标题/分组/工厂）
-├─ HomePage / CompanionPage / Window* …  # 各功能页
+├─ HomePage / WifiPage / Window* …        # 各功能页
 ├─ Cleaner.cs / HardwareInfo.cs …        # 核心逻辑
 ├─ GlassTheme.xaml / ClickAnim.cs        # 主题样式与点击动画
 ├─ 1.9.0pre01.iss          # Inno Setup 安装脚本（含本机绝对路径）

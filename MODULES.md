@@ -2,7 +2,22 @@
 
 > 用途：本文件是项目的**总索引**。当你在 VS 里"只看到部分代码、找不到某个模块"时，先查这里。
 > 维护约定：新增/合并模块后，请同步更新本文件与 `ModuleRegistry.cs`（模块元数据单一来源），`MainWindow.InitPages()` 会自动遍历注册。
-> 版本：随主程序 5.9.1。命名空间统一为 `WINHELP`；程序集名/EXE 名为「司南工具箱」（AppData 数据目录仍为 `WINHELP`）。
+> 版本：随主程序 6.0.0。命名空间统一为 `WINHELP`；程序集名/EXE 名为「司南工具箱」（AppData 数据目录仍为 `WINHELP`）。
+
+## v6.0.0 模块精简 + 新增 WiFi 密码查看（2026-08-22）
+
+- **新增 `wifi` WiFi 密码模块**：列出本机已保存的 WLAN 配置文件（`netsh wlan show profiles`），
+  选中后可查看 / 复制明文密码（`netsh wlan show profiles name="X" key=clear`，OEM 代码页解码）。
+  只读查询、不修改任何设置；显示密码前经 `RiskGuard.ConfirmTwice` 双重确认。
+- **删除 `companion` 陪伴运行**（与「新手修电脑」定位无关）：连带删除 CompanionPage /
+  CompanionWindow / CompanionSettingsWindow / CompanionManager / CompanionSettingsManager /
+  NotesStore / GlobalHotkeyCapture；清理 App 托盘菜单、全局热键注册（含 F11）、
+  命令面板「切换陪伴」动作；SettingsManager 移除 LauncherHotkey*/CompanionHotkey* 字段
+  （旧 settings.json 中的多余字段由反序列化器自动忽略）。
+- **删除 `site` 网站与官网**（静态链接列表，与 `tool` WIN 助手重复）：连带删除 SiteFinderPage；
+  版本号初始化改为直接读程序集版本（UpdateManager.LocalVersion 回退路径本就存在）。
+- **删除死代码 PluginManifest.cs / PluginLoader**（无任何调用方）。
+- 版本同步：6.0.0（csproj / iss / README / MODULES.md）。
 
 ## v5.9.1 模块瘦身 + 按钮风格统一 + 动画残留修复（2026-08-22）
 
@@ -160,7 +175,7 @@
 | `duplicate` | DuplicateFilePage | `DuplicateFilePage.xaml` | `DuplicateFilePage.xaml.cs` | Page | 效率工具 | 重复文件查找：按文件名+大小分组 → SHA-256 校验 → 全部移入回收站（双重确认） | `Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(SendToRecycleBin)`、`RiskGuard.ConfirmTwice` |
 | `tweak` | TweakPage | `TweakPage.xaml` | `TweakPage.xaml.cs` | Page | 效率工具 | Windows 个性化调校（任务栏/右键菜单/Hosts） | 注册表 |
 | `checkup` | CheckupPage | `CheckupPage.xaml` | `CheckupPage.xaml.cs` | Page | 效率工具 | 一键体检：生成可导出的健康报告 | `Cleaner` 统计 |
-| `site` | SiteFinderPage | `SiteFinderPage.xaml` | `SiteFinderPage.xaml.cs` | Page | 助手与信息 | 网站与官网（常用网站 + 软件官网；v4.3.1 由「网站检索助手」合并「官网导航」而来） | — |
+| `wifi` | WifiPage | `WifiPage.xaml` | `WifiPage.xaml.cs` | Page | 效率工具 | WiFi 密码查看（netsh 只读查询 + 双重确认，v6.0.0 新增） | `RiskGuard`、`netsh.exe` |
 | `tool` | WinHelperPage | `WinHelperPage.xaml` | `WinHelperPage.xaml.cs` | Page | 助手与信息 | WIN 助手：实用软件官方下载直通车 | — |
 | `help` | PcHelpPage | `PcHelpPage.xaml` | `PcHelpPage.xaml.cs` | Page | 助手与信息 | 电脑帮助：系统工具与使用技巧 | — |
 | `agent` | AgentAssistantPage | `AgentAssistantPage.xaml` | `AgentAssistantPage.xaml.cs` | Page | 助手与信息 | Agent 助手：接入 OpenAI 兼容 API 的 AI 对话（流式 SSE） | `AiClient`、`ToolRegistry`、`AgentSettingsManager` |
@@ -168,7 +183,6 @@
 | `bug` | BugReportPage | `BugReportPage.xaml` | `BugReportPage.xaml.cs` | Page | 助手与信息 | BUG 反馈（腾讯文档表单 / GitHub Issues / 崩溃日志） | `crash.log` |
 | `settings` | SettingsPage | `SettingsPage.xaml` | `SettingsPage.xaml.cs` | Page | 设置类 | 软件设置（开机启动、语言等） | `SettingsManager` |
 | `theme` | AppearancePage | `AppearancePage.xaml` | `AppearancePage.xaml.cs` | Page | 设置类 | 个性装扮：主题色 / 背景图 / 玻璃强度 / 字体 | `ThemeManager`（直接写 theme.json） |
-| `companion` | CompanionPage | `CompanionPage.xaml` | `CompanionPage.xaml.cs` | Page | 设置类 | 陪伴运行说明页 | `CompanionManager` |
 
 ---
 
@@ -176,10 +190,8 @@
 
 | 窗体类 | XAML 文件 | .cs 文件 | 由谁启动 | 职责 |
 |---|---|---|---|---|
-| `CompanionWindow` | `CompanionWindow.xaml` | `CompanionWindow.xaml.cs` | 托盘菜单 / `CompanionPage` | 陪伴运行小窗：图形框 + 北京时间 + 返回 + 设置 |
 | `SearchWindow` | `SearchWindow.xaml` | `SearchWindow.xaml.cs` | `MainWindow`（Ctrl+K） | 全局命令面板：跨模块 + 动作搜索直达（CommandItem 列表由 MainWindow 构建） |
 | `SplashWindow` | `SplashWindow.xaml` | `SplashWindow.xaml.cs` | `App` 启动流程 | 启动动画（v5.6.0：雷达环 + 旋转弧 + 文案交错 + 流光进度，无 emoji），主窗口就绪后 `FadeOutAndClose` |
-| `CompanionSettingsWindow` | `CompanionSettingsWindow.xaml` | `CompanionSettingsWindow.xaml.cs` | `CompanionWindow` | 小窗设置：自定义图片 + 北京时间开关 |
 
 ---
 
@@ -196,20 +208,16 @@
 | `HealthScoreService.cs` | 设备健康度评分 |
 | `ModuleRegistry.cs` | 模块元数据单一来源：`ModuleDefinition` 列表 + `INavigationHost` 接口 + `CreatePage(key,host)` 工厂；`MainWindow.InitPages()`、`HomePage.BuildCards()`、`BuildCommandItems()` 共用 |
 | `IssueCatalog.cs` | 问题解决模块数据：`IssueEntry`/`IssueCategory` + `Categories` 只读列表（6 大类共 40 条）；`EnsureRegistered()` 幂等注入 `CommandRunner` 白名单 |
-| `NotesStore.cs` | 便签存储（`%APPDATA%/WINHELP/notes/` 每条约一个 txt；`Changed` 事件跨端同步；v5.9.1 起由陪伴小窗使用） |
 | `CommandRunner.cs` | 命令安全执行：`RegisterAllowed`/`IsAllowed` 精确白名单 + 普通(管道流式)/提权(UAC+日志 tail 准流式)双路径 + `IProgress<string>` 实时回显 + 超时/取消；`RiskLevel` 枚举 |
 | `ToolRegistry.cs` | AI 代操作系统沙盒：白名单工具 + 人工确认 + 只读优先 |
 | `AiClient.cs` | OpenAI 兼容 API 客户端（流式 SSE） |
 | `AgentSettingsManager.cs` / `AgentSettingsWindow`(无) | Agent 密钥/预设配置持久化 |
-| `CompanionManager.cs` / `CompanionSettingsManager.cs` | 陪伴运行状态与设置 |
-| `NotesStore.cs` | 便签存储（`%APPDATA%/WINHELP/notes/` 每条约一个 txt；`Changed` 事件跨端同步；v5.9.1 起由陪伴小窗使用） |
 | `SettingsManager.cs` | 全局设置（开机启动、语言等） |
 | `LocExtension.cs` / `UiLanguage.cs` | 多语言：`{loc:Loc 中文|英文}` 标记扩展 + 语言切换 |
 | `ClickAnim.cs` | 按钮点击动画（缩放），全局隐式样式挂载 |
-| `GlobalHotkeyCapture.cs` | 全局快捷键（Ctrl+K 等） |
 | `UpdateManager.cs` | 版本检测 / 更新 |
 | `SchedulerManager.cs` | 定时任务（定时一键优化等） |
-| `PluginManifest.cs` / `UpgradeTracker.cs` | 插件清单 / 升级追踪 |
+| `UpgradeTracker.cs` | 升级追踪（版本历史） |
 | `App.xaml.cs` | 应用入口：启动 Splash → 异步加载主题/设置/托盘 → 显示 `MainWindow` |
 
 ---
