@@ -12,7 +12,7 @@ using System.Text;
 namespace WINHELP;
 
 /// <summary>
-/// 共享便签存储：主界面便签模块（NotesPage）与陪伴运行小窗（CompanionWindow）
+/// 共享便签存储：陪伴运行小窗（CompanionWindow）等入口
 /// 共用同一套 per-note .txt 文件（位于 %APPDATA%/WINHELP/notes/），并可选择
 /// 在桌面建立副本。通过 Changed 事件实现两端实时同步。
 /// </summary>

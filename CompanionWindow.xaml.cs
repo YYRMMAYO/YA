@@ -33,7 +33,7 @@ namespace WINHELP
         private string? _lastBackdropPath = null;
         private GlassMode _lastGlassMode = GlassMode.Translucent;
 
-        // ===== 便签 / 待办（与 NotesPage 共享 NotesStore） =====
+        // ===== 便签 / 待办（共享 NotesStore，可在小窗快速添加桌面便签） =====
         private readonly ObservableCollection<NotesStore.NoteEntry> _notes = new();
 
         public CompanionWindow()

@@ -1,4 +1,4 @@
-# 司南工具箱 发布工具链（v5.9.0 起）
+﻿# 司南工具箱 发布工具链（v5.9.0 起）
 # 用法: powershell -File tools\New-Release.ps1 -Version 5.9.0 [-SkipInstaller] [-SkipRelease]
 #
 # 步骤:
@@ -63,9 +63,10 @@ Compress-Archive -Path (Join-Path $PublishDir '*') -DestinationPath $FullZip
 Write-Host "== [4/6] 生成差量包 ==" -ForegroundColor Cyan
 $PatchZip = $null
 # 找上一版 tag（按版本号排序取小于当前的最高者）
-$tags = git tag --list | Where-Object { $_ -match '^v\d+(\.\d+)*$' } | ForEach-Object {
-    [pscustomobject]@{ Tag = $_; Ver = [version]$_.TrimStart('v') }
-} | Sort-Object Ver -Descending
+$tags = git tag --list | Where-Object { $_ -match '^[vV]\d+(\.\d+)*$' } | ForEach-Object {
+    $verStr = ($_ -replace '^[vV]', '')
+    try { [pscustomobject]@{ Tag = $_; Ver = [version]$verStr } } catch { $null }
+} | Where-Object { $_ -ne $null } | Sort-Object Ver -Descending
 $curVer = [version]$Version
 $prev = $tags | Where-Object { $_.Ver -lt $curVer } | Select-Object -First 1
 
@@ -74,8 +75,10 @@ if ($prev) {
     # 先尝试从 GitHub Releases 下载上一版清单
     $downloaded = $false
     if (-not (Test-Path $PrevManifestPath)) {
-        gh release download "$($prev.Tag)" --pattern "manifest-v$($prev.Ver).json" --output $PrevManifestPath 2>$null
-        if ($LASTEXITCODE -eq 0 -and (Test-Path $PrevManifestPath)) { $downloaded = $true }
+        try {
+            $null = gh release download "$($prev.Tag)" --pattern "manifest-v$($prev.Ver).json" --output $PrevManifestPath 2>&1
+            if ($LASTEXITCODE -eq 0 -and (Test-Path $PrevManifestPath)) { $downloaded = $true }
+        } catch { $downloaded = $false }
     } else { $downloaded = $true }
 
     # 无清单 → 从 git 标签重建上一版
@@ -155,8 +158,9 @@ if (-not $SkipRelease) {
 司南工具箱 v$Version
 
 ## 更新内容
-- 全新「印谱 · 隔页标签」视觉世界：分区色板地面 + 左侧阶梯标签导轨 + 奶白阅读叶卡片
-- 增量更新：应用内更新优先下载差量补丁（SHA-256 全量校验、失败自动回滚），整包安装兜底
+- 模块瘦身：移除截图标注 / 录音录像 / 便签页 / 月度报告 / 装机助手，聚焦系统维护与排障核心
+- 按钮风格全面统一：全局「印刷标签」模板（圆角 4 + 统一悬停/按压反馈），取代系统默认外观
+- 修复 UI 残留：导航切换后不再残留强调色块；点击动画完整回弹、跳页后无残影
 - 常规修复与打磨
 
 ## 校验

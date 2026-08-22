@@ -76,6 +76,9 @@ namespace WINHELP
     /// 并在 CreatePage 的 switch 中加上对应页面实例化分支即可。</para>
     /// <para>v5.3.0：已删除冗余模块 wizard（故障向导，并入 issue 问题解决）与
     /// novice（新手导览，内容并入 help 电脑帮助）；tutorial 仅作内部跳转入口（不出现在首页）。</para>
+    /// <para>v5.9.1：删除与「新手修电脑」定位无关的模块——snapshot 截图标注、
+    /// recorder 录音录像、notes 便签页（NotesStore 保留供陪伴小窗使用）、
+    /// report 月度报告、setup 装机助手（与 tool WIN 助手重复）。</para>
     /// </summary>
     public static class ModuleRegistry
     {
@@ -92,11 +95,8 @@ namespace WINHELP
 
             // ===== 效率工具（首页常规卡片） =====
             new("shred",    "文件粉碎",   "File Shredder",         homeGroup: "tools", subtitleZh: "安全彻底删除敏感文件",        subtitleEn: "Securely delete sensitive files"),
-            new("snapshot", "截图标注",   "Screenshot",            homeGroup: "tools", subtitleZh: "截图并标注编辑",              subtitleEn: "Capture & annotate"),
             new("uninstall", "卸载残留",  "Uninstall Leftovers",   homeGroup: "tools", subtitleZh: "清理软件卸载后的残留",        subtitleEn: "Clean up leftover files after uninstall"),
             new("duplicate", "重复文件",  "Duplicate Files",       homeGroup: "tools", subtitleZh: "查找并清理重复大文件（入回收站）", subtitleEn: "Find & remove duplicate files (to recycle bin)"),
-            new("notes",    "便签",       "Notes",                 homeGroup: "tools", subtitleZh: "桌面便签快速记录",            subtitleEn: "Quick desktop notes"),
-            new("recorder", "录音录像",   "Recorder",              homeGroup: "tools", subtitleZh: "麦克风录音与屏幕录像",        subtitleEn: "Mic recording & screen capture"),
             new("tweak",    "个性化调校", "Windows Tweaks",        homeGroup: "tools", subtitleZh: "任务栏 · 右键菜单 · Hosts",   subtitleEn: "Taskbar / context menu / hosts"),
             new("checkup",  "一键体检",   "PC Checkup",            homeGroup: "tools", subtitleZh: "生成可导出体检报告",          subtitleEn: "Generate exportable health report"),
 
@@ -105,9 +105,7 @@ namespace WINHELP
             new("site",     "网站与官网", "Sites & Official",      homeGroup: "assist", subtitleZh: "常用网站 + 软件官网",         subtitleEn: "Common sites & official links"),
             new("tool",     "WIN 助手",   "WIN Helper",            homeGroup: "assist", subtitleZh: "实用软件官方下载",            subtitleEn: "Official downloads"),
             new("help",     "电脑帮助",   "PC Help",               homeGroup: "assist", subtitleZh: "系统工具与使用技巧",          subtitleEn: "Tools & tips"),
-            new("report",   "月度报告",   "Monthly Report",        homeGroup: "assist", subtitleZh: "使用统计与成就",              subtitleEn: "Usage stats & achievements"),
             new("bug",      "BUG 反馈",   "Bug Report",            homeGroup: "assist", subtitleZh: "问题反馈与建议提交",          subtitleEn: "Report issues & suggestions"),
-            new("setup",    "装机助手",   "Setup Assistant",       homeGroup: "assist", subtitleZh: "常用软件安装推荐",            subtitleEn: "Recommended software installer"),
 
             // ===== 仅导航 / 侧栏入口（不在首页显示） =====
             new("home",      "主界面",     "Home"),
@@ -145,11 +143,8 @@ namespace WINHELP
                 case "driver":   return new DriverPage { OnNavigate = host.Navigate };
                 // —— 效率工具 ——
                 case "shred":    return new WindowShredder();
-                case "snapshot": return new WindowSnapshot();
                 case "uninstall": return new WindowUninstaller();
                 case "duplicate": return new DuplicateFilePage();
-                case "notes":    return new NotesPage();
-                case "recorder": return new WindowRecorder();
                 case "tweak":    return new TweakPage();
                 case "checkup":  return new CheckupPage();
                 // —— 助手与信息 ——
@@ -157,9 +152,7 @@ namespace WINHELP
                 case "tool":     return new WinHelperPage();
                 case "help":     return new PcHelpPage();
                 case "agent":    return new AgentAssistantPage { OnCloseRequest = host.CloseToHome, OnOpenTutorial = host.OpenTutorial };
-                case "report":   return new WindowReport();
                 case "bug":      return new BugReportPage();
-                case "setup":    return new SetupPage();
                 // —— 设置 / 装扮 / 陪伴 / 教程 / 首页 ——
                 case "settings":   return new SettingsPage { OnCloseRequest = host.CloseToHome };
                 case "theme":      return new AppearancePage { OnCloseRequest = host.CloseToHome };

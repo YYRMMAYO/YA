@@ -2,7 +2,29 @@
 
 > 用途：本文件是项目的**总索引**。当你在 VS 里"只看到部分代码、找不到某个模块"时，先查这里。
 > 维护约定：新增/合并模块后，请同步更新本文件与 `ModuleRegistry.cs`（模块元数据单一来源），`MainWindow.InitPages()` 会自动遍历注册。
-> 版本：随主程序 5.8.0。命名空间统一为 `WINHELP`；程序集名/EXE 名为「司南工具箱」（AppData 数据目录仍为 `WINHELP`）。
+> 版本：随主程序 5.9.1。命名空间统一为 `WINHELP`；程序集名/EXE 名为「司南工具箱」（AppData 数据目录仍为 `WINHELP`）。
+
+## v5.9.1 模块瘦身 + 按钮风格统一 + 动画残留修复（2026-08-22）
+
+- **删除与「新手修电脑」定位无关的模块**（PRODUCT.md 立场收敛）：
+  - `snapshot` 截图标注、`recorder` 录音录像（连带删除死代码 `AviWriter.cs`）；
+  - `notes` 便签页（`NotesStore.cs` **保留**——陪伴运行小窗仍可快速添加桌面便签）；
+  - `report` 月度报告（使用统计/成就，非核心）；
+  - `setup` 装机助手（连同 `SiteCatalog.cs` 删除，功能与 `tool` WIN 助手重复）。
+- **按钮设计风格全面统一**：新增全局隐式 Button 模板（圆角 4 印刷标签形态，
+  hover = 6% 墨色遮罩 / pressed = 12% 遮罩），彻底取代 WPF 默认 Aero2 外观；
+  `ThemeManager.ApplyButtonTheme/ApplyIconButtonTheme` 改为只负责配色
+  （清除本地模板回落全局模板，删除 MouseEnter/Leave 换色机制与 `_hoverHandlers` 表）；
+  页面级 ActionButton/ToolButton/CardButton/SiteOpenButton/GlassToolbarButton/PrintedLabelButton
+  全部继承统一模板；焦点环圆角同步为 5。
+- **UI 残留修复**：
+  - 导航残留颜色：`SetActiveNav` 重置循环补 `ClearValue(BackgroundProperty)`，
+    修复切换分区后旧激活标签保留强调色块的问题；
+  - 点击动画残留：`ClickAnim` 按下即捕获鼠标（拖出元素松开也能回弹）、
+    `LostMouseCapture` 兜底恢复、动画完成后清除并直写终值（消除 HoldEnd 持有）、
+    Unloaded 时重置变换（跳页中途离树不再冻结在半程缩放）；
+  - 首页卡片改为抬起（MouseUp）导航，按压→回弹完整播放，按住拖出即取消。
+- 版本同步：5.9.1（csproj / iss / README / MODULES.md）。
 
 ## v5.8.0 UI 状态优化（2026-08-18，基于 impeccable 设计原则审查）
 
@@ -134,19 +156,16 @@
 | `system` | SystemStatusPage | `SystemStatusPage.xaml` | `SystemStatusPage.xaml.cs` | Page | 系统工具 | 设备检测 + 完整性检测 + 优化建议 | `HardwareInfo`、`HealthScoreService` |
 | `driver` | DriverPage | `DriverPage.xaml` | `DriverPage.xaml.cs` | Page | 系统工具 | 驱动管理：健康检测（错误码≠0 → 白话建议）+ 关键设备版本 + 备份入口 + 官网直达（v5.6.0 新增） | `System.Management` WMI |
 | `shred` | WindowShredder | `WindowShredder.xaml` | `WindowShredder.xaml.cs` | Page | 效率工具 | 文件安全擦除（不可恢复） | `System.Security.Cryptography` |
-| `snapshot` | WindowSnapshot | `WindowSnapshot.xaml` | `WindowSnapshot.xaml.cs` | Page | 效率工具 | 区域截图 + 标注编辑 | GDI+ `CopyFromScreen` |
 | `uninstall` | WindowUninstaller | `WindowUninstaller.xaml` | `WindowUninstaller.xaml.cs` | Page | 效率工具 | 卸载残留清理 | 注册表 |
 | `duplicate` | DuplicateFilePage | `DuplicateFilePage.xaml` | `DuplicateFilePage.xaml.cs` | Page | 效率工具 | 重复文件查找：按文件名+大小分组 → SHA-256 校验 → 全部移入回收站（双重确认） | `Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(SendToRecycleBin)`、`RiskGuard.ConfirmTwice` |
-| `notes` | NotesPage | `NotesPage.xaml` | `NotesPage.xaml.cs` | Page | 效率工具 | 桌面便签 | `NotesStore`（与陪伴窗实时同步） |
-| `recorder` | WindowRecorder | `WindowRecorder.xaml` | `WindowRecorder.xaml.cs` | Page | 效率工具 | 录音录像（扫描本机已装录屏软件并一键启动） | — |
+| `tweak` | TweakPage | `TweakPage.xaml` | `TweakPage.xaml.cs` | Page | 效率工具 | Windows 个性化调校（任务栏/右键菜单/Hosts） | 注册表 |
+| `checkup` | CheckupPage | `CheckupPage.xaml` | `CheckupPage.xaml.cs` | Page | 效率工具 | 一键体检：生成可导出的健康报告 | `Cleaner` 统计 |
 | `site` | SiteFinderPage | `SiteFinderPage.xaml` | `SiteFinderPage.xaml.cs` | Page | 助手与信息 | 网站与官网（常用网站 + 软件官网；v4.3.1 由「网站检索助手」合并「官网导航」而来） | — |
 | `tool` | WinHelperPage | `WinHelperPage.xaml` | `WinHelperPage.xaml.cs` | Page | 助手与信息 | WIN 助手：实用软件官方下载直通车 | — |
 | `help` | PcHelpPage | `PcHelpPage.xaml` | `PcHelpPage.xaml.cs` | Page | 助手与信息 | 电脑帮助：系统工具与使用技巧 | — |
 | `agent` | AgentAssistantPage | `AgentAssistantPage.xaml` | `AgentAssistantPage.xaml.cs` | Page | 助手与信息 | Agent 助手：接入 OpenAI 兼容 API 的 AI 对话（流式 SSE） | `AiClient`、`ToolRegistry`、`AgentSettingsManager` |
-| `report` | WindowReport | `WindowReport.xaml` | `WindowReport.xaml.cs` | Page | 助手与信息 | 月度报告：使用统计与成就 | `Cleaner` 统计、`SettingsManager` |
 | `tutorial` | WindowTutorial | `WindowTutorial.xaml` | `WindowTutorial.xaml.cs` | Page | （内部跳转入口） | AI 密钥获取教程：引导申请各平台 API Key 并填入 | `AgentSettingsManager` |
 | `bug` | BugReportPage | `BugReportPage.xaml` | `BugReportPage.xaml.cs` | Page | 助手与信息 | BUG 反馈（腾讯文档表单 / GitHub Issues / 崩溃日志） | `crash.log` |
-| `setup` | SetupPage | `SetupPage.xaml` | `SetupPage.xaml.cs` | Page | 助手与信息 | 装机助手：新电脑常用软件官网导航 | `SiteCatalog.Groups` 驱动 `BuildCatalog()`（代码生成卡片） |
 | `settings` | SettingsPage | `SettingsPage.xaml` | `SettingsPage.xaml.cs` | Page | 设置类 | 软件设置（开机启动、语言等） | `SettingsManager` |
 | `theme` | AppearancePage | `AppearancePage.xaml` | `AppearancePage.xaml.cs` | Page | 设置类 | 个性装扮：主题色 / 背景图 / 玻璃强度 / 字体 | `ThemeManager`（直接写 theme.json） |
 | `companion` | CompanionPage | `CompanionPage.xaml` | `CompanionPage.xaml.cs` | Page | 设置类 | 陪伴运行说明页 | `CompanionManager` |
@@ -176,22 +195,21 @@
 | `HardwareInfo.cs` | WMI 硬件信息枚举（CPU / 显卡 / 主板等） |
 | `HealthScoreService.cs` | 设备健康度评分 |
 | `ModuleRegistry.cs` | 模块元数据单一来源：`ModuleDefinition` 列表 + `INavigationHost` 接口 + `CreatePage(key,host)` 工厂；`MainWindow.InitPages()`、`HomePage.BuildCards()`、`BuildCommandItems()` 共用 |
-| `SiteCatalog.cs` | 装机助手官网数据：`SiteEntry`/`SiteGroup` + `Groups` 只读列表（含主板官网组）；`SetupPage.BuildCatalog()` 遍历生成卡片 |
 | `IssueCatalog.cs` | 问题解决模块数据：`IssueEntry`/`IssueCategory` + `Categories` 只读列表（6 大类共 40 条）；`EnsureRegistered()` 幂等注入 `CommandRunner` 白名单 |
+| `NotesStore.cs` | 便签存储（`%APPDATA%/WINHELP/notes/` 每条约一个 txt；`Changed` 事件跨端同步；v5.9.1 起由陪伴小窗使用） |
 | `CommandRunner.cs` | 命令安全执行：`RegisterAllowed`/`IsAllowed` 精确白名单 + 普通(管道流式)/提权(UAC+日志 tail 准流式)双路径 + `IProgress<string>` 实时回显 + 超时/取消；`RiskLevel` 枚举 |
 | `ToolRegistry.cs` | AI 代操作系统沙盒：白名单工具 + 人工确认 + 只读优先 |
 | `AiClient.cs` | OpenAI 兼容 API 客户端（流式 SSE） |
 | `AgentSettingsManager.cs` / `AgentSettingsWindow`(无) | Agent 密钥/预设配置持久化 |
 | `CompanionManager.cs` / `CompanionSettingsManager.cs` | 陪伴运行状态与设置 |
-| `NotesStore.cs` | 便签存储（`%APPDATA%/WINHELP/notes/` 每条约一个 txt；`Changed` 事件跨端同步） |
+| `NotesStore.cs` | 便签存储（`%APPDATA%/WINHELP/notes/` 每条约一个 txt；`Changed` 事件跨端同步；v5.9.1 起由陪伴小窗使用） |
 | `SettingsManager.cs` | 全局设置（开机启动、语言等） |
 | `LocExtension.cs` / `UiLanguage.cs` | 多语言：`{loc:Loc 中文|英文}` 标记扩展 + 语言切换 |
 | `ClickAnim.cs` | 按钮点击动画（缩放），全局隐式样式挂载 |
 | `GlobalHotkeyCapture.cs` | 全局快捷键（Ctrl+K 等） |
 | `UpdateManager.cs` | 版本检测 / 更新 |
-| `SchedulerManager.cs` | 定时任务（月度报告等） |
+| `SchedulerManager.cs` | 定时任务（定时一键优化等） |
 | `PluginManifest.cs` / `UpgradeTracker.cs` | 插件清单 / 升级追踪 |
-| `AviWriter.cs` | 屏幕录像 AVI（VfW）封装 |
 | `App.xaml.cs` | 应用入口：启动 Splash → 异步加载主题/设置/托盘 → 显示 `MainWindow` |
 
 ---

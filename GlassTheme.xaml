@@ -155,7 +155,8 @@
         <Setter Property="Width" Value="240"/>
     </Style>
 
-    <!-- 印刷标签按钮：奶白底 + 墨字 + 发丝边（主操作在色板上的形态） -->
+    <!-- 印刷标签按钮：奶白底 + 墨字 + 发丝边（主操作在色板上的形态）。
+         v5.9.1 起直接继承全局隐式 Button 模板（圆角 4 + 统一遮罩反馈），仅定义尺寸与配色。 -->
     <Style x:Key="PrintedLabelButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Height" Value="32"/>
         <Setter Property="Padding" Value="16,0"/>
@@ -166,29 +167,9 @@
         <Setter Property="BorderBrush" Value="#D8CFC0"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bg" Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="4" Padding="{TemplateBinding Padding}">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="#FFFFFF"/>
-                        </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="#EFEAE0"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
     </Style>
 
-    <!-- 工具栏按钮：设置页底部按钮 -->
+    <!-- 工具栏按钮：设置页底部按钮（继承全局模板；hover/press 反馈由统一遮罩提供） -->
     <Style x:Key="GlassToolbarButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Height" Value="36"/>
         <Setter Property="FontSize" Value="13"/>
@@ -197,16 +178,6 @@
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Width" Value="100"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Border Background="{TemplateBinding Background}"
-                            CornerRadius="4">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
     </Style>
 
     <!-- 选中徽章（主题色选择后的高亮条） -->
@@ -564,10 +535,49 @@
     </Style>
 
     <!-- ============================================================
-         全局按键点击动画
+         全局按键点击动画 + 统一按钮基座
+         v5.9.1 按钮风格统一（印谱契约）：
+         - 所有 Button 默认使用同一「印刷标签」模板：圆角 4、扁平实底；
+           hover = 6% 墨色遮罩、pressed = 12% 墨色遮罩（对任意底色一致成立），
+           彻底取代 WPF 默认 Aero2 灰渐变 / 蓝色高亮，页面内联颜色也保持同族形态。
+         - ThemeManager.ApplyButtonTheme / ApplyIconButtonTheme 的代码生成模板同步收敛到圆角 4。
+         - 禁用态 Opacity 0.6 全局生效。
          ============================================================ -->
     <Style TargetType="Button">
         <Setter Property="local:ClickAnim.IsEnabled" Value="True"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border x:Name="Bg"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <!-- 状态遮罩层：不拦截鼠标，只负责统一的 hover/press 反馈 -->
+                        <Border x:Name="HoverScrim" CornerRadius="4" Background="#0F000000"
+                                IsHitTestVisible="False" Opacity="0"/>
+                        <Border x:Name="PressScrim" CornerRadius="4" Background="#1F000000"
+                                IsHitTestVisible="False" Opacity="0"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="HoverScrim" Property="Opacity" Value="1"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PressScrim" Property="Opacity" Value="1"/>
+                            <Setter TargetName="HoverScrim" Property="Opacity" Value="0"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
         <Style.Triggers>
             <Trigger Property="IsEnabled" Value="False">
                 <Setter Property="Opacity" Value="0.6"/>

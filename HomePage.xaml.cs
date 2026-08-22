@@ -120,7 +120,9 @@ namespace WINHELP
                 Tag = m.Key,
                 Style = (Style)FindResource("HomeCard"),
             };
-            border.MouseLeftButtonDown += Card_Click;
+            // 抬起时再导航（标准点击语义）：按压→回弹动画完整播放，
+            // 且按住拖出卡片范围松开可取消，不会在按压中途把卡片从树上摘走。
+            border.MouseLeftButtonUp += Card_Click;
             border.Child = sp;
             return border;
         }
@@ -308,7 +310,7 @@ namespace WINHELP
 
         private void Card_Click(object sender, MouseButtonEventArgs e)
         {
-            // 点击卡片内嵌的「收藏星标」时不触发导航
+            // 点击卡片内嵌的「收藏星标」时不触发导航（星标 Button 自身会处理并标记 Handled，此处兜底）
             var o = e.OriginalSource as DependencyObject;
             while (o != null)
             {
@@ -317,12 +319,14 @@ namespace WINHELP
             }
 
             if (sender is not Border b || b.Tag is not string key) return;
-            SettingsManager.RecordModuleUsage(key); // 记录使用频率
 
-            if (key == "notes")
-                OnNavigate?.Invoke("notes");
-            else
-                OnNavigate?.Invoke(key);
+            // 抬起位置必须在卡片内：按住拖出视为取消导航
+            //（ClickAnim 捕获鼠标后抬起事件总会送达，这里负责还原"拖出即取消"语义）
+            var pos = e.GetPosition(b);
+            if (pos.X < 0 || pos.Y < 0 || pos.X > b.ActualWidth || pos.Y > b.ActualHeight) return;
+
+            SettingsManager.RecordModuleUsage(key); // 记录使用频率
+            OnNavigate?.Invoke(key);
         }
 
         /// <summary>按关键词显示 / 隐藏卡片（跨三个面板搜索）；某组无匹配时一并隐藏其分组标题。</summary>

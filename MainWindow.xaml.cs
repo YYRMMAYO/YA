@@ -417,6 +417,9 @@ namespace WINHELP
                 b.Style = (Style)FindResource("NavItemStyle");
                 b.FontWeight = FontWeights.Normal;
                 NavProps.SetIsActive(b, false);
+                // 清除上一轮激活时写入的本地 Background（分区色实底）。
+                // 漏掉这一步会让旧激活项在失活后仍渲染残留色块（TemplateBinding 会取到该局部值）。
+                b.ClearValue(Button.BackgroundProperty);
                 // 徽标回到「纸片印章」形态（资源引用，换主题自动刷新）
                 if (_navChips.TryGetValue(b, out var parts))
                 {

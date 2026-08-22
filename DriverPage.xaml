@@ -6,6 +6,7 @@
              xmlns:loc="clr-namespace:WINHELP"
              Background="Transparent">
     <UserControl.Resources>
+        <!-- v5.9.1：继承全局统一按钮模板（圆角 4 + 统一遮罩反馈），仅约束尺寸 -->
         <Style x:Key="ActionButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Height" Value="36"/>
             <Setter Property="FontSize" Value="13"/>
@@ -14,16 +15,6 @@
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Padding" Value="16,0"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                                CornerRadius="8">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
         </Style>
     </UserControl.Resources>
 

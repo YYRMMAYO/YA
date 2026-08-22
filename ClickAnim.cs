@@ -17,6 +17,9 @@ namespace WINHELP;
 /// 通过附加属性 <see cref="IsEnabled"/> 开启：开启后元素在鼠标按下时轻微缩小（按压感），
 /// 松开时以弹性回弹放大再归位（"Pop" 手感）；对可悬停元素（如首页卡片）还可设置 <see cref="HoverScale"/> 实现悬停微放大。
 /// 仅修改元素的 RenderTransform（缩放），不与任何控件模板 / 背景冲突，可安全作用于全应用所有 Button 与可点击卡片。
+/// <para>v5.9.1 状态完备：按下即捕获鼠标（拖出元素松开也能收到抬起事件）、
+/// 动画完成后清除并直写终值（消除 HoldEnd 残留）、元素 Unloaded 时重置变换
+/// （点击跳页导致元素中途离树时不会冻结在半程缩放上）。</para>
 /// </summary>
 public static class ClickAnim
 {
@@ -49,7 +52,9 @@ public static class ClickAnim
 
     private static void OnIsEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
+        // Unloaded 定义在 FrameworkElement 上；非 FrameworkElement 的 UIElement 不订阅离树重置
         if (d is not UIElement el) return;
+        var fe = el as FrameworkElement;
         if ((bool)e.NewValue)
         {
             el.RenderTransformOrigin = new Point(0.5, 0.5);
@@ -57,6 +62,8 @@ public static class ClickAnim
             el.PreviewMouseLeftButtonUp += OnPreviewUp;
             el.MouseEnter += OnEnter;
             el.MouseLeave += OnLeave;
+            el.LostMouseCapture += OnLostCapture;
+            if (fe != null) fe.Unloaded += OnUnloadedReset;
         }
         else
         {
@@ -64,19 +71,32 @@ public static class ClickAnim
             el.PreviewMouseLeftButtonUp -= OnPreviewUp;
             el.MouseEnter -= OnEnter;
             el.MouseLeave -= OnLeave;
+            el.LostMouseCapture -= OnLostCapture;
+            if (fe != null) fe.Unloaded -= OnUnloadedReset;
         }
     }
 
     private static void OnPreviewDown(object sender, MouseButtonEventArgs e)
     {
-        if (sender is UIElement el)
-            AnimateTo(el, GetPressScale(el), 0.09, EaseOut);
+        if (sender is not UIElement el) return;
+        // 捕获鼠标：即使按住后拖出元素范围，抬起事件仍会送达本元素，
+        // 保证回弹动画必然执行（否则会永久停留在按压缩放态）。
+        if (!el.IsMouseCaptured) el.CaptureMouse();
+        AnimateTo(el, GetPressScale(el), 0.09, EaseOut);
     }
 
     private static void OnPreviewUp(object sender, MouseButtonEventArgs e)
     {
+        if (sender is not UIElement el) return;
+        if (el.IsMouseCaptured) el.ReleaseMouseCapture();
+        AnimateTo(el, el.IsMouseOver ? GetHoverScale(el) : 1.0, 0.28, BackPop);
+    }
+
+    /// <summary>捕获被抢走（如弹出对话框 / 系统菜单）时立即回弹，不留按压态。</summary>
+    private static void OnLostCapture(object sender, MouseEventArgs e)
+    {
         if (sender is UIElement el)
-            AnimateTo(el, el.IsMouseOver ? GetHoverScale(el) : 1.0, 0.28, BackPop);
+            AnimateTo(el, el.IsMouseOver ? GetHoverScale(el) : 1.0, 0.22, EaseOut);
     }
 
     private static void OnEnter(object sender, MouseEventArgs e)
@@ -90,8 +110,24 @@ public static class ClickAnim
 
     private static void OnLeave(object sender, MouseEventArgs e)
     {
-        if (sender is UIElement el)
+        if (sender is UIElement el && !el.IsMouseCaptured)
             AnimateTo(el, 1.0, 0.22, EaseOut);
+    }
+
+    /// <summary>
+    /// 元素离开可视树（如点击卡片跳转页面）时，动画时钟随之停摆，
+    /// 变换会冻结在半程值——这里强制清空动画并复位到恒等缩放，杜绝"回来后残影"。
+    /// </summary>
+    private static void OnUnloadedReset(object sender, RoutedEventArgs e)
+    {
+        if (sender is not UIElement el) return;
+        if (el.RenderTransform is ScaleTransform s)
+        {
+            s.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            s.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+            s.ScaleX = 1;
+            s.ScaleY = 1;
+        }
     }
 
     private static ScaleTransform GetScale(UIElement el)
@@ -106,7 +142,13 @@ public static class ClickAnim
     {
         var s = GetScale(el);
         var dur = new Duration(TimeSpan.FromSeconds(seconds));
-        s.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(to, dur) { EasingFunction = ease });
-        s.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(to, dur) { EasingFunction = ease });
+        var ax = new DoubleAnimation(to, dur) { EasingFunction = ease };
+        var ay = new DoubleAnimation(to, dur) { EasingFunction = ease };
+        // 完成后移除动画并直写终值：DoubleAnimation 默认 FillBehavior.HoldEnd，
+        // 不清除的话属性会一直处于"被动画持有"状态，后续本地值改动会被遮蔽。
+        ax.Completed += (_, _) => { s.BeginAnimation(ScaleTransform.ScaleXProperty, null); s.ScaleX = to; };
+        ay.Completed += (_, _) => { s.BeginAnimation(ScaleTransform.ScaleYProperty, null); s.ScaleY = to; };
+        s.BeginAnimation(ScaleTransform.ScaleXProperty, ax);
+        s.BeginAnimation(ScaleTransform.ScaleYProperty, ay);
     }
 }

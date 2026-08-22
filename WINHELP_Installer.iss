@@ -1,12 +1,16 @@
-﻿; ===== WIN HELP 安装程序脚本 =====
+﻿; ===== 司南工具箱 安装程序脚本 =====
 ; 使用 Inno Setup 编译生成安装程序
-; 编译命令: ISCC.exe WINHELP_Installer.iss
+; 编译命令: ISCC.exe /DAppVersion=x.y.z WINHELP_Installer.iss
 
-#define MyAppName "WIN HELP"
-#define MyAppVersion "2.2.0"
+#ifndef AppVersion
+#define AppVersion "5.9.1"
+#endif
+#define MyAppName "司南工具箱"
+#define MyAppVersion AppVersion
 #define MyAppPublisher "YYRMM"
-#define MyAppExeName "WINHELP.exe"
+#define MyAppExeName "司南工具箱.exe"
 #define MyAppURL "https://github.com/YYRMMAYO/WINhelper"
+#define PublishDir "F:\new\WINHELP\bin\Release\net10.0-windows\win-x64\publish"
 
 [Setup]
 ; 应用信息
@@ -22,8 +26,8 @@ AppUpdatesURL={#MyAppURL}
 ; 安装程序输出
 DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
-OutputDir=F:\new\WINHELP\dist\BAND
-OutputBaseFilename=WINHELP_Setup_v{#MyAppVersion}
+OutputDir=F:\new\WINHELP\dist
+OutputBaseFilename=司南工具箱_Setup_v{#MyAppVersion}
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
@@ -91,8 +95,8 @@ Name: "desktopicon"; Description: "在桌面创建快捷方式"; GroupDescriptio
 Name: "startmenuicon"; Description: "在开始菜单创建快捷方式"; GroupDescription: "附加选项:"; Flags: checkedonce
 
 [Files]
-; 主程序文件（单文件自包含 exe）
-Source: "F:\new\WINHELP\dist\WINHELP.exe"; DestDir: "{app}"; Flags: ignoreversion
+; 主程序文件（自包含文件夹发布，整目录打包）
+Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 ; 开始菜单快捷方式

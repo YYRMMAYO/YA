@@ -11,7 +11,7 @@
     <UserControl.Resources>
         
 
-        <!-- 系统工具按钮样式 -->
+        <!-- 系统工具按钮样式（v5.9.1：继承全局统一模板，仅约束尺寸配色） -->
         <Style x:Key="ToolButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Height" Value="40"/>
             <Setter Property="FontSize" Value="13"/>
@@ -21,21 +21,7 @@
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Margin" Value="0,0,8,8"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                                CornerRadius="8" Padding="14,0">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#D6E8FA"/>
-                </Trigger>
-            </Style.Triggers>
+            <Setter Property="Padding" Value="14,0"/>
         </Style>
 
         <!-- 技巧卡片标题样式 -->

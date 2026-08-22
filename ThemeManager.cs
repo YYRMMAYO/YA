@@ -6,7 +6,6 @@
 
 using System;
 using System.IO;
-using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Windows;
 using Microsoft.Win32;
@@ -649,7 +648,13 @@ namespace WINHELP
             }
         }
 
-        /// <summary>对 Button 模板应用主题色（含壁纸感知的前景色）</summary>
+        /// <summary>
+        /// 对 Button 应用主题色（含壁纸感知的前景色）。
+        /// <para>v5.9.1 按钮风格统一：本方法只负责配色（背景 / 前景 / 焦点环），
+        /// 几何与 hover / 按压反馈一律回落全局隐式 Button 模板（圆角 4 + 统一墨色遮罩），
+        /// 不再生成私有模板与 MouseEnter/Leave 换色处理器——全应用只有一套按钮反馈语言。</para>
+        /// <para>hoverColor / pressColor 参数保留以兼容既有调用点，视觉统一交由全局遮罩承担。</para>
+        /// </summary>
         public static void ApplyButtonTheme(Button button, Color bgColor, Color? hoverColor = null, Color? pressColor = null, Color? foregroundColor = null)
         {
             if (button == null) return;
@@ -657,57 +662,16 @@ namespace WINHELP
             // 主题色按钮共享全局可变画刷：换色时所有窗口的主题色控件会同时刷新，
             // 即使该窗口未订阅 ThemeChanged 也能同步。
             bool isAccent = bgColor.Equals(AccentColor);
-            var normalBrush = isAccent ? AccentBrush  : new SolidColorBrush(bgColor);
-            var hoverBrush  = isAccent ? DarkerBrush : new SolidColorBrush(hoverColor ?? DarkerColor);
-            var pressBrush  = isAccent ? DarkestBrush : new SolidColorBrush(pressColor ?? DarkestColor);
-            foregroundColor ??= ButtonForegroundColor; // 有壁纸时自动切换为柔和珍珠白
-
-            var template = new ControlTemplate(typeof(Button));
-            var border = new FrameworkElementFactory(typeof(Border));
-            border.SetValue(Border.CornerRadiusProperty, new CornerRadius(8));
-            border.SetBinding(Border.BackgroundProperty, new System.Windows.Data.Binding("Background")
-            {
-                RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.TemplatedParent)
-            });
-            border.SetBinding(Border.PaddingProperty, new System.Windows.Data.Binding("Padding")
-            {
-                RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.TemplatedParent)
-            });
-            var content = new FrameworkElementFactory(typeof(ContentPresenter));
-            content.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Center);
-            content.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
-            border.AppendChild(content);
-            template.VisualTree = border;
-
-            button.Template = template;
-            button.Background = normalBrush;
-            button.Foreground = new SolidColorBrush(foregroundColor.Value);
+            button.Background = isAccent ? AccentBrush : new SolidColorBrush(bgColor);
+            // 有壁纸时自动切换为柔和珍珠白
+            button.Foreground = new SolidColorBrush(foregroundColor ?? ButtonForegroundColor);
             button.BorderThickness = new Thickness(0);
             button.Cursor = Cursors.Hand;
+
+            // 清除旧版本注入的本地模板 / 焦点样式，回落全局统一模板
+            button.ClearValue(Button.TemplateProperty);
             ApplyFocusVisual(button);
-
-            // 幂等绑定 hover/press 画刷：替换旧处理器，避免每次换色重复叠加事件导致泄漏
-            if (_hoverHandlers.TryGetValue(button, out var prev))
-            {
-                if (prev.Enter != null) button.MouseEnter -= prev.Enter;
-                if (prev.Leave != null) button.MouseLeave -= prev.Leave;
-            }
-            MouseEventHandler enter = (s, e) => button.Background = hoverBrush;
-            MouseEventHandler leave = (s, e) => button.Background = normalBrush;
-            button.MouseEnter += enter;
-            button.MouseLeave += leave;
-            _hoverHandlers.Remove(button);
-            _hoverHandlers.Add(button, new HoverHandlerSet { Enter = enter, Leave = leave });
         }
-
-        /// <summary>保存每个按钮已绑定的 hover 处理器，便于幂等替换</summary>
-        private sealed class HoverHandlerSet
-        {
-            public MouseEventHandler? Enter;
-            public MouseEventHandler? Leave;
-        }
-
-        private static readonly ConditionalWeakTable<Button, HoverHandlerSet> _hoverHandlers = new();
 
         // v5.8.0（impeccable harden）：键盘焦点可见环，全部主题按钮共用一份（缓存避免重复构建）。
         private static Style? _focusVisualStyle;
@@ -725,7 +689,8 @@ namespace WINHELP
                 var ring = new FrameworkElementFactory(typeof(Border));
                 ring.SetValue(Border.BorderBrushProperty, new SolidColorBrush(Color.FromArgb(0xCC, 0x3B, 0x77, 0xB5)));
                 ring.SetValue(Border.BorderThicknessProperty, new Thickness(1.5));
-                ring.SetValue(Border.CornerRadiusProperty, new CornerRadius(9));
+                // v5.9.1：焦点环圆角与按钮统一圆角 4 匹配（略外扩 1px）
+                ring.SetValue(Border.CornerRadiusProperty, new CornerRadius(5));
                 ring.SetValue(Border.MarginProperty, new Thickness(-5)); // 外扩一圈，视觉更明显
                 var template = new ControlTemplate(typeof(Control));
                 template.VisualTree = ring;
@@ -737,28 +702,19 @@ namespace WINHELP
 
         /// <summary>为透明图标按钮（如顶栏的"个性装扮""检查更新""设置"）应用壁纸感知样式。
         /// 有壁纸时：浅色文字 + 半透明白底（毛玻璃质感），确保在任意壁纸上清晰可读；
-        /// 无壁纸时：透明底 + 灰色文字（原始风格）。</summary>
+        /// 无壁纸时：透明底 + 灰色文字（原始风格）。
+        /// <para>v5.9.1 按钮风格统一：不再生成私有模板，几何与 hover / 按压反馈
+        /// 回落全局隐式 Button 模板（圆角 4 + 统一墨色遮罩）。</para></summary>
         public static void ApplyIconButtonTheme(Button button)
         {
             if (button == null) return;
-            // 使用简单模板确保背景色完全可控（默认 Button 模板的 hover 会覆盖背景）
-            var template = new ControlTemplate(typeof(Button));
-            var border = new FrameworkElementFactory(typeof(Border));
-            border.SetValue(Border.CornerRadiusProperty, new CornerRadius(14)); // 药丸形圆角
-            border.SetBinding(Border.BackgroundProperty, new System.Windows.Data.Binding("Background")
-            {
-                RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.TemplatedParent)
-            });
-            var content = new FrameworkElementFactory(typeof(ContentPresenter));
-            content.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Center);
-            content.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
-            border.AppendChild(content);
-            template.VisualTree = border;
 
-            button.Template = template;
             button.BorderThickness = new Thickness(0);
             button.Cursor = System.Windows.Input.Cursors.Hand;
             button.Foreground = new SolidColorBrush(IconButtonForegroundColor);
+
+            // 清除旧版本注入的本地模板，回落全局统一模板
+            button.ClearValue(Button.TemplateProperty);
             ApplyFocusVisual(button);
 
             if (HasBackgroundImage)
