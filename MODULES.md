@@ -101,7 +101,7 @@
 - **发布方式变更（修复退出崩溃）**：弃用 `PublishSingleFile`，改为**自包含文件夹发布**（保留 ReadyToRun）。
   根因：单文件 + R2R 组合在进程退出（AppDomain 卸载）时 CRT 回调需加载 `vcruntime140_cor3.dll`，
   bundle 按需解压时序失败 → 每次退出 `DllNotFoundException`（crash.log 实锤）。文件夹发布使
-  `vcruntime140_cor3.dll` 常驻 exe 目录，退出稳定。**注意**：安装脚本 `1.9.0pre01.iss` [Files] 段已改为
+  `vcruntime140_cor3.dll` 常驻 exe 目录，退出稳定。**注意**：安装脚本 `WINHELP_Installer.iss` [Files] 段已改为
   `dist\*` 递归打包（Excludes: BAND,pdb,svg）；`dist/` 交付形态从单文件变为「exe + 运行时 DLL 目录」。
 - **网络诊断模块重构（NetworkDiagnosticsPage）**：修复"断开 WiFi 仍检测正常"与"新手看不懂"：
   - 弃用误导性 `GetIsNetworkAvailable()`，以「默认路由出口接口」为核心判定（有效 IPv4 非 169.254 APIPA + 网关存在）；

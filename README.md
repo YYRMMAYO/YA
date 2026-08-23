@@ -84,10 +84,10 @@ bin/Release/net10.0-windows/win-x64/publish/司南工具箱.exe
 将其复制为 `dist/司南工具箱.exe` 即为交付用的绿色版。
 
 ### 打包安装程序（作者本地出包）
-安装包脚本 `1.9.0pre01.iss` 使用 Inno Setup 6，**其中写死了本机绝对路径**，
+安装包脚本 `WINHELP_Installer.iss` 使用 Inno Setup 6，**其中写死了本机绝对路径**，
 在其他机器上需先修改为你的路径，再用 `ISCC.exe` 编译：
 ```bash
-"/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "F:/new/WINHELP/1.9.0pre01.iss"
+"/c/Program Files (x86)/Inno Setup 6/ISCC.exe" /DAppVersion=6.0.1 "F:/new/WINHELP/WINHELP_Installer.iss"
 ```
 产物：`dist/SinanToolbox_Setup_v6.0.1.exe`（GitHub Release 资产名会剥离中文字符，安装包统一用英文命名）
 
@@ -109,7 +109,7 @@ WINHELP/
 ├─ HomePage / WifiPage / Window* …        # 各功能页
 ├─ Cleaner.cs / HardwareInfo.cs …        # 核心逻辑
 ├─ GlassTheme.xaml / ClickAnim.cs        # 主题样式与点击动画
-├─ 1.9.0pre01.iss          # Inno Setup 安装脚本（含本机绝对路径）
+├─ WINHELP_Installer.iss    # Inno Setup 安装脚本（含本机绝对路径）
 ├─ license.txt             # 许可协议（与根 LICENSE 内容一致）
 ├─ .github/                # Issue/PR 模板、贡献指南、CI 工作流
 └─ dist/                   # 交付产物（已被 .gitignore 忽略）

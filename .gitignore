@@ -33,7 +33,13 @@ winhelp_navsmoke.txt
 # ===== 本地数据 / 缓存（含项目记忆，不应上传） =====
 .workbuddy/
 .reasonix/
+.opencode/
 *.log
+
+# ===== 本地临时 API 调试文件（发布流程中间产物，不应上传） =====
+_asset_resp.json
+_release.json
+_release_resp.json
 
 # 截图调试工具与临时截图（v5.3.0 开发用，不进仓库）
 _shot/
