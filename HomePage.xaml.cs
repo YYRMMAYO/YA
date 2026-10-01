@@ -321,7 +321,8 @@ namespace WINHELP
             if (sender is not Border b || b.Tag is not string key) return;
 
             // 抬起位置必须在卡片内：按住拖出视为取消导航
-            //（ClickAnim 捕获鼠标后抬起事件总会送达，这里负责还原"拖出即取消"语义）
+            //（v6.1.0：ClickAnim 已不再抢占鼠标捕获，拖出后抬起事件本就落在别的元素上；
+            //  这里保留位置校验作为兜底，语义为“拖出即取消”。）
             var pos = e.GetPosition(b);
             if (pos.X < 0 || pos.Y < 0 || pos.X > b.ActualWidth || pos.Y > b.ActualHeight) return;
 

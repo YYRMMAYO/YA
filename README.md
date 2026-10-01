@@ -2,10 +2,23 @@
 先前公示：本软件使用AI技术进行开发，人工进行维护
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Platform](https://img.shields.io/badge/platform-Windows%20x64-lightgrey.svg)
-![Version](https://img.shields.io/badge/version-6.0.1-brightgreen.svg)
+![Version](https://img.shields.io/badge/version-6.1.0-brightgreen.svg)
 
 > 一款完全免费、非盈利的 Windows 电脑辅助工具，专注于系统检测、清理优化、网络诊断与故障排查。
 > 本地运行、操作安全，绝不自动删除你的个人文件。
+
+---
+
+## v6.1.0 更新内容
+
+- **彻底修复「页面很多地方点击不了」**：`ClickAnim` 不再抢占鼠标捕获。
+  旧实现在按下时 `CaptureMouse()`、抬起后用 `Dispatcher.BeginInvoke(DispatcherPriority.Input)` 延迟释放；
+  一旦按下与抬起之间元素被移出可视树（分页切换、首页收藏重排）或 UI 线程繁忙，释放逻辑就会丢失，
+  全局鼠标输入被永久路由到那个元素，其它按钮的 `Click` 再不触发（重启才恢复）。
+- **修复「点击之后动画有延迟」**：回弹动画不再写进延迟调度回调，按住期间也不再被
+  悬停动画覆盖；时长收敛（按下 60ms / 回弹 140ms）、过冲幅度 2.4 → 1.15，反馈即时不拖沓。
+- 交互语义不变：按下缩小、松开 / 拖出元素 / 离树复位，「按住卡片拖出后松开」仍取消导航。
+- v6.0.1 与 v6.0.0 的全部更新一并包含
 
 ---
 
@@ -68,7 +81,7 @@
 ## 快速开始
 
 ### 方式一：直接下载运行
-从 [Releases](../../releases) 下载 `SinanToolbox_Setup_v6.0.1.exe`（安装包）或 `司南工具箱.exe`（绿色版），在 Windows 10/11 x64 上双击即可运行。
+从 [Releases](../../releases) 下载 `SinanToolbox_Setup_v6.1.0.exe`（安装包）或 `司南工具箱.exe`（绿色版），在 Windows 10/11 x64 上双击即可运行。
 
 ### 方式二：从源码构建
 ```bash
@@ -87,9 +100,9 @@ bin/Release/net10.0-windows/win-x64/publish/司南工具箱.exe
 安装包脚本 `WINHELP_Installer.iss` 使用 Inno Setup 6，**其中写死了本机绝对路径**，
 在其他机器上需先修改为你的路径，再用 `ISCC.exe` 编译：
 ```bash
-"/c/Program Files (x86)/Inno Setup 6/ISCC.exe" /DAppVersion=6.0.1 "F:/new/WINHELP/WINHELP_Installer.iss"
+"/c/Program Files (x86)/Inno Setup 6/ISCC.exe" /DAppVersion=6.1.0 "F:/new/WINHELP/WINHELP_Installer.iss"
 ```
-产物：`dist/SinanToolbox_Setup_v6.0.1.exe`（GitHub Release 资产名会剥离中文字符，安装包统一用英文命名）
+产物：`dist/SinanToolbox_Setup_v6.1.0.exe`（GitHub Release 资产名会剥离中文字符，安装包统一用英文命名）
 
 ## 隐私与安全
 

@@ -15,11 +15,22 @@ namespace WINHELP;
 /// <summary>
 /// 通用点击 / 悬停动画行为。
 /// 通过附加属性 <see cref="IsEnabled"/> 开启：开启后元素在鼠标按下时轻微缩小（按压感），
-/// 松开时以弹性回弹放大再归位（"Pop" 手感）；对可悬停元素（如首页卡片）还可设置 <see cref="HoverScale"/> 实现悬停微放大。
+/// 松开时以弹性回弹放大再归位（“Pop”手感）；对可悬停元素（如首页卡片）还可设置 <see cref="HoverScale"/> 实现悬停微放大。
 /// 仅修改元素的 RenderTransform（缩放），不与任何控件模板 / 背景冲突，可安全作用于全应用所有 Button 与可点击卡片。
-/// <para>v5.9.1 状态完备：按下即捕获鼠标（拖出元素松开也能收到抬起事件）、
-/// 动画完成后清除并直写终值（消除 HoldEnd 残留）、元素 Unloaded 时重置变换
-/// （点击跳页导致元素中途离树时不会冻结在半程缩放上）。</para>
+/// <para>
+/// v6.1.0 关键修复 —— <b>不再抢占鼠标捕获</b>。历史实现在预览按下阶段 <c>CaptureMouse()</c>，
+/// 并在抬起后延迟到 <see cref="System.Windows.Threading.DispatcherPriority.Input"/> 才释放，后果有三：
+/// <list type="number">
+/// <item>按下与抬起之间元素若被移出可视树（分页切换、首页收藏重排、缓存页摘挂）或 UI 线程繁忙，
+/// 抬起事件可能不再送达，释放逻辑随之丢失 —— 全局鼠标输入被永久路由到那个元素，
+/// 其它按钮的 <c>Click</c> 永不触发（现象：页面很多地方点击不了，重启才好）。</item>
+/// <item>回弹动画写在延迟回调里，UI 线程一忙就延后播放（现象：点击之后动画有延迟 / 卡半拍）。</item>
+/// <item>按住即捕获会让元素被 WPF 视为「鼠标悬停」，从而触发 MouseEnter —— 悬停放大动画
+/// （0.18s）会立刻覆盖按压缩小动画，首页卡片（HoverScale=1.02）按住时反而“变大”而非按下反馈。</item>
+/// </list>
+/// 缩放反馈本就不需要捕获：按下缩小、松开 / 移出元素 / 离树各自复位，交互语义完全等价，
+/// 同时不再与 ScrollBar、TextBox、Slider 等自带捕获的控件争抢输入。
+/// </para>
 /// </summary>
 public static class ClickAnim
 {
@@ -47,8 +58,14 @@ public static class ClickAnim
     public static double GetPressScale(DependencyObject obj) => (double)obj.GetValue(PressScaleProperty);
     public static void SetPressScale(DependencyObject obj, double value) => obj.SetValue(PressScaleProperty, value);
 
+    // 时长刻意压短（v6.1.0）：按下 60ms 立刻有反馈，回弹 140ms 收干净，
+    // 不再用 0.28s + Amplitude 2.4 的大幅过冲 —— 那是“点了半天才归位”的观感来源。
+    private const double PressSeconds = 0.06;
+    private const double ReleaseSeconds = 0.14;
+    private const double HoverSeconds = 0.12;
+
     private static readonly CubicEase EaseOut = new() { EasingMode = EasingMode.EaseOut };
-    private static readonly BackEase BackPop = new() { EasingMode = EasingMode.EaseOut, Amplitude = 2.4 };
+    private static readonly BackEase BackPop = new() { EasingMode = EasingMode.EaseOut, Amplitude = 1.15 };
 
     private static void OnIsEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -78,31 +95,21 @@ public static class ClickAnim
 
     private static void OnPreviewDown(object sender, MouseButtonEventArgs e)
     {
-        if (sender is not UIElement el) return;
-        // 捕获鼠标：即使按住后拖出元素范围，抬起事件仍会送达本元素，
-        // 保证回弹动画必然执行（否则会永久停留在按压缩放态）。
-        // 注意：必须在「抬起」时延迟释放（见 OnPreviewUp）——若在预览阶段立即释放，
-        // ButtonBase 会因捕获丢失而取消按压态，导致 Click 永远不触发（v6.0.0 回归修复）。
-        if (!el.IsMouseCaptured) el.CaptureMouse();
-        AnimateTo(el, GetPressScale(el), 0.09, EaseOut);
+        // 只做缩放反馈：不捕获鼠标（捕获会让后续输入全部灌给本元素，见类注释的 v6.1.0 说明）。
+        if (sender is UIElement el) AnimateTo(el, GetPressScale(el), PressSeconds, EaseOut);
     }
 
     private static void OnPreviewUp(object sender, MouseButtonEventArgs e)
     {
-        if (sender is not UIElement el) return;
-        AnimateTo(el, el.IsMouseOver ? GetHoverScale(el) : 1.0, 0.28, BackPop);
-        // 延迟到本轮输入事件处理完（ButtonBase 的抬起处理已跑完、Click 已触发）再释放捕获。
-        el.Dispatcher.BeginInvoke(new Action(() =>
-        {
-            if (el.IsMouseCaptured) el.ReleaseMouseCapture();
-        }), System.Windows.Threading.DispatcherPriority.Input);
+        if (sender is UIElement el)
+            AnimateTo(el, el.IsMouseOver ? GetHoverScale(el) : 1.0, ReleaseSeconds, BackPop);
     }
 
-    /// <summary>捕获被抢走（如弹出对话框 / 系统菜单）时立即回弹，不留按压态。</summary>
+    /// <summary>捕获被抢走（如弹出对话框 / 系统菜单 / ScrollBar 拖拽）时立即回弹，不留按压态。</summary>
     private static void OnLostCapture(object sender, MouseEventArgs e)
     {
         if (sender is UIElement el)
-            AnimateTo(el, el.IsMouseOver ? GetHoverScale(el) : 1.0, 0.22, EaseOut);
+            AnimateTo(el, el.IsMouseOver ? GetHoverScale(el) : 1.0, HoverSeconds, EaseOut);
     }
 
     private static void OnEnter(object sender, MouseEventArgs e)
@@ -110,30 +117,30 @@ public static class ClickAnim
         if (sender is UIElement el)
         {
             double hover = GetHoverScale(el);
-            if (hover != 1.0) AnimateTo(el, hover, 0.18, EaseOut);
+            if (hover != 1.0) AnimateTo(el, hover, HoverSeconds, EaseOut);
         }
     }
 
+    /// <summary>移出元素（含“按住后拖出”）时复位：无捕获也能在拖出瞬间回弹。</summary>
     private static void OnLeave(object sender, MouseEventArgs e)
     {
         if (sender is UIElement el && !el.IsMouseCaptured)
-            AnimateTo(el, 1.0, 0.22, EaseOut);
+            AnimateTo(el, 1.0, HoverSeconds, EaseOut);
     }
 
     /// <summary>
-    /// 元素离开可视树（如点击卡片跳转页面）时，动画时钟随之停摆，
-    /// 变换会冻结在半程值——这里强制清空动画并复位到恒等缩放，杜绝"回来后残影"。
+    /// 元素离开可视树（如点击卡片跳转页面、首页收藏重排）时，动画时钟随之停摆，
+    /// 变换会冻结在半程值——这里强制清空动画并复位到恒等缩放，杜绝“回来后残影”。
     /// </summary>
     private static void OnUnloadedReset(object sender, RoutedEventArgs e)
     {
         if (sender is not UIElement el) return;
-        if (el.RenderTransform is ScaleTransform s)
-        {
-            s.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-            s.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-            s.ScaleX = 1;
-            s.ScaleY = 1;
-        }
+        if (el.RenderTransform is not ScaleTransform s) return;
+        // 先摘掉可能冻结在半程的动画时钟，再复位（顺序不能反，否则本地值会被动画遮蔽）
+        s.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+        s.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+        s.ScaleX = 1;
+        s.ScaleY = 1;
     }
 
     private static ScaleTransform GetScale(UIElement el)
@@ -144,17 +151,24 @@ public static class ClickAnim
         return ns;
     }
 
+    /// <summary>
+    /// 把缩放动画推到目标值。
+    /// v6.1.0：改为「直写基础值 + <see cref="FillBehavior.Stop"/>」——
+    /// 动画结束时属性自然回落到基础值（正是目标值），因此不再需要 Completed 回调去
+    /// 摘动画 / 补终值（旧写法每次交互要多分配 4 个委托并两次改写动画时钟，是额外的卡顿来源）。
+    /// 起点显式取当前实际值（含正在播放的动画值），保证连续按下 / 松开时动画顺滑接续。
+    /// </summary>
     private static void AnimateTo(UIElement el, double to, double seconds, IEasingFunction ease)
     {
         var s = GetScale(el);
         var dur = new Duration(TimeSpan.FromSeconds(seconds));
-        var ax = new DoubleAnimation(to, dur) { EasingFunction = ease };
-        var ay = new DoubleAnimation(to, dur) { EasingFunction = ease };
-        // 完成后移除动画并直写终值：DoubleAnimation 默认 FillBehavior.HoldEnd，
-        // 不清除的话属性会一直处于"被动画持有"状态，后续本地值改动会被遮蔽。
-        ax.Completed += (_, _) => { s.BeginAnimation(ScaleTransform.ScaleXProperty, null); s.ScaleX = to; };
-        ay.Completed += (_, _) => { s.BeginAnimation(ScaleTransform.ScaleYProperty, null); s.ScaleY = to; };
-        s.BeginAnimation(ScaleTransform.ScaleXProperty, ax);
-        s.BeginAnimation(ScaleTransform.ScaleYProperty, ay);
+        double fromX = s.ScaleX, fromY = s.ScaleY;
+        // 基础值 = 终值：动画被替换或结束时都落到终值，不会残留半程缩放。
+        s.ScaleX = to;
+        s.ScaleY = to;
+        s.BeginAnimation(ScaleTransform.ScaleXProperty,
+            new DoubleAnimation(fromX, to, dur) { EasingFunction = ease, FillBehavior = FillBehavior.Stop });
+        s.BeginAnimation(ScaleTransform.ScaleYProperty,
+            new DoubleAnimation(fromY, to, dur) { EasingFunction = ease, FillBehavior = FillBehavior.Stop });
     }
 }
